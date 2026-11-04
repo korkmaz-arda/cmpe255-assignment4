@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Downloaded data (notebooks fetch it at runtime)
+data/
+*/data/
+*.csv
+*.zip
+*.arff
+
+# Model binaries are added explicitly when deployment is ready
+*.pkl
+*.joblib
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
