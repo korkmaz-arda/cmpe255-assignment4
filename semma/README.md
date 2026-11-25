@@ -1,11 +1,9 @@
-# Project 2: SEMMA, Bank Marketing Campaign Propensity
+# Project 2: SEMMA, Rain Tomorrow in Australia
 
 **Methodology:** SEMMA (Sample, Explore, Modify, Model, Assess), developed by SAS Institute for SAS Enterprise Miner
-**Dataset:** [Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing) (UCI, Moro et al. 2014), `bank-additional-full.csv`. 41,188 phone calls from a Portuguese bank, 20 inputs, 11.3% subscribed.
-**Analysis goal:** Score clients by how likely they are to subscribe to a term deposit, so the next campaign calls the most promising clients first. The model is assessed the way SAS propensity models are: ROC/AUC, Gini, KS and cumulative captured response (lift) by decile.
-**Notebook:** [`semma_bank_marketing.ipynb`](semma_bank_marketing.ipynb) · [Open in Colab](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/semma/semma_bank_marketing.ipynb)
-
-> **Leakage note:** the `duration` column (call length) is only known after the call ends. The dataset authors say it should be dropped from a realistic predictive model. It is kept for exploration only.
+**Dataset:** [Rain in Australia](https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package), the `weatherAUS` data from the rattle R package. Source: Australian Bureau of Meteorology. 145,460 daily observations from 49 weather stations, November 2007 to June 2017. It rained on 21.9% of the following days. See [`data/`](data/).
+**Analysis goal:** Predict whether it will rain tomorrow (more than 1 mm) at a station, using that station's observations today. The model has to beat the simple persistence rule "rain tomorrow if it rained today". That rule is already informative: it rains on 45.8% of days after a rainy day, against 15.1% after a dry one. Models are assessed the way SAS assesses them: ROC/AUC, Gini, KS, and lift and captured response by decile.
+**Notebook:** [`semma_rain_australia.ipynb`](semma_rain_australia.ipynb) · [Open in Colab](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/semma/semma_rain_australia.ipynb)
 
 ## Phase checklist
 
@@ -13,14 +11,24 @@ The Python steps mirror SAS Enterprise Miner nodes. A SAS demo (SAS OnDemand for
 
 | Step | Sub-tasks | SAS Enterprise Miner nodes | Python equivalent | Status |
 |---|---|---|---|---|
-| **Sample** | Define the target and input roles; check that the sample represents the population; stratified train/validation/test partition | Input Data, Sample, Data Partition | `pandas`, `train_test_split(stratify=...)` | 🟡 data loads, partition pending |
-| **Explore** | Univariate distributions; target rate by variable; correlations and associations; missing values ("unknown"), outliers; first variable screening | StatExplore, Graph Explore, MultiPlot, Variable Clustering, Variable Selection | `describe`, seaborn plots, Cramér's V, mutual information | ⬜ |
-| **Modify** | Impute or recode "unknown"; cap outliers; transform skewed inputs; bin/group levels; encode categoricals; derive features; drop leaky variables | Impute, Replacement, Transform Variables, Interactive Grouping, Drop | `SimpleImputer`, `KBinsDiscretizer`, `OneHotEncoder`, `ColumnTransformer` | ⬜ |
-| **Model** | Fit several candidate models on the training partition; tune on validation | Regression (stepwise), Decision Tree, Neural Network, Gradient Boosting | `LogisticRegression`, `DecisionTreeClassifier`, `MLPClassifier`, `HistGradientBoostingClassifier` | ⬜ |
-| **Assess** | Compare models on validation and test: ROC/AUC, Gini, KS, lift and cumulative captured response by decile, misclassification; choose the champion model; state its limitations | Model Comparison, Score, Cutoff | `roc_auc_score`, custom lift/KS tables | ⬜ |
-| *Deployment (beyond SEMMA)* | Export the scoring pipeline; batch-score new clients | Score node / Score Code Export | `joblib` pipeline + scoring script/app | ⬜ |
+| **Sample** | Define the target and input roles; drop rows with no target; design the partition so that neighbouring days don't leak across it (time-ordered split, every station in every partition); check that each partition is representative | Input Data, Sample, Data Partition (a time-based split needs a SAS Code or Filter step) | `pandas`, time-ordered split by `Date` | 🟡 data loads, partition pending |
+| **Explore** | Distribution of each input; rain rate by input, station and season; correlations (e.g. 9am vs 3pm readings); missing-data patterns by station; first variable screening | StatExplore, Graph Explore, MultiPlot, Variable Clustering, Variable Selection | `describe`, seaborn plots, missingness heatmaps, mutual information | ⬜ |
+| **Modify** | Handle variables that some stations never record; impute the rest; encode the 16-point wind directions; transform skewed inputs (`Rainfall`, `Evaporation`); derive physical features (pressure change, humidity change, daily temperature range, season) | Impute, Replacement, Transform Variables, Interactive Grouping, Drop | `SimpleImputer`, missing-value indicators, sin/cos encoding, `ColumnTransformer` | ⬜ |
+| **Model** | Persistence baseline; several candidate models fitted on the training partition and tuned on validation | Regression, Decision Tree, Neural Network, Gradient Boosting | `LogisticRegression`, `DecisionTreeClassifier`, `MLPClassifier`, `HistGradientBoostingClassifier` | ⬜ |
+| **Assess** | Compare models on validation: ROC/AUC, Gini, KS, misclassification; lift and cumulative captured response by decile; calibration; performance by station; champion model on the test period against the persistence baseline; limitations | Model Comparison, Cutoff, Score | `roc_auc_score`, custom lift/KS tables, `calibration_curve` | ⬜ |
+| *Deployment (beyond SEMMA)* | Export the scoring pipeline; score a new day's observations | Score node / Score Code Export | `joblib` pipeline + scoring script/app | ⬜ |
 
 Legend: ⬜ not started · 🟡 in progress · ✅ done
+
+## Known data issues to address
+
+- **Variables missing for entire stations:** some stations never record some variables. Sunshine is never recorded at 19 of the 49 stations, Evaporation at 16, Cloud cover at 12, Pressure at 4 and wind gust direction at 2. Overall missing rates are Sunshine 48%, Evaporation 43%, Cloud3pm 41%, Cloud9am 38% and Pressure 10%. Imputing these with a global mean would invent readings that never existed.
+- **Missing target:** 2.2% of rows have no `RainTomorrow` value.
+- **Uneven coverage:** stations join at different times, up to March 2013. 2007 has only 61 rows and 2017 covers only half a year.
+- **Correlated neighbouring days:** a random train/test split would put consecutive days of the same station on both sides, which inflates scores.
+- **Skew:** `Rainfall` is mostly 0, with a maximum of 371 mm.
+
+An optional further check: the current rattle package extends `weatherAUS` to January 2026. Those later observations could serve as a genuine out-of-time test of the final model.
 
 ## Critique log
 
