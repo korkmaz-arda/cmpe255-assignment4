@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 06:21 UTC",
+    "model_requested": "sonnet",
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "c6135ccb-e928-4ef6-8283-84a31a64f68c",
+    "duration_ms": 13326,
+    "cost_usd": 0.1863944,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd"
+  },
+  "output": {
+    "results": [
+      {
+        "issue_id": "R3-1",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"Switching the overbooking model to logistic regression is therefore a re-selection made after the test. Its test figures are optimistic, not an independent confirmation, and the pilot is the real test (5.3).\" Approved 'provisionally'; 5.2 row 'a loop back to Phase 4's choice made with test information'."
+      },
+      {
+        "issue_id": "R3-2",
+        "claimed_fixed": true,
+        "verdict": "partially_resolved",
+        "evidence": "Ranking bootstrap (100%, 0.073\u20130.124), cost bootstrap vs flat rate (100%) and vs boosting, sensitivity (47\u201349%), hotel\u00d7band calibration and odds ratios are all added. Gaps: odds-ratio table has no mechanism column and the known-at-booking claim is one sentence ('Each input is known at booking, as above'), which is not shown for the agent_id/deposit coefficients. Calibration in the scorecard is not per lead-band for logistic beyond the table. The odds-ratio mean (lead 'about 100 days' per SD) is unsupported."
+      },
+      {
+        "issue_id": "R3-3",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "Printed 'batch_size_no_adr differs from batch_size in 9.5% of bookings'; ablation now at 5 decimals (0.78571 vs 0.78574). The text does not state the match was a coincidence, but the values now differ."
+      },
+      {
+        "issue_id": "R3-4",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"Logistic regression's over-prediction beyond 300 days pushes overbooking up, which risks walked guests...\"; 5.3 measure: walked guests on nights where more than a fifth of bookings were made 300+ days ahead."
+      },
+      {
+        "issue_id": "R3-5",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "Table: \"Probably (set with the rate, 2.4). The pass holds either way: dropping it costs only 0.003 AUC\"; 5.3: \"Deposits are part of the rate chosen at booking\"."
+      },
+      {
+        "issue_id": "R3-6",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"cheaper at 2:1\u20134:1 on validation nights and at every ratio on test nights\"; Non Refund backed by output (98% in blocks) and worded \"A likely reason\"."
+      },
+      {
+        "issue_id": "R3-7",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"Takeaway from the last table... boosting predicts 4\u201310 points too low in every lead band beyond 90 days... That is the source of boosting's 14-room nightly under-forecast.\" The cost paragraph mentions the 14 rooms but does not explicitly cite the table; it is still linked in the takeaway."
+      },
+      {
+        "issue_id": "R3-8",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "cm.bootstrap_share(costs, a, b, ratio, seed=SEED) is used for both test and validation nights; the lambda is gone."
+      },
+      {
+        "issue_id": "R3-9",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "Go-to-A now has at least 5% below and at least 90% of resamples. Reminder test: ~1,500 per arm, 4-point detectable drop, success = at least 4 points, significant at 5%; power cell added."
+      },
+      {
+        "issue_id": "R3-10",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "Scorecard: \"top 2 groups 6\u20138 points low; resort 31+ days 8\u201310 points low\"."
+      }
+    ],
+    "new_problems": [
+      "Scorecard says logistic 'resort 31+ days 9\u201316 points low', and the text says '15.7 and 9.1'. These are consistent, but 'boosting by 7.7 and 10.1' labels the bands '31\u201390' and '91+' differently from the 'more than 30 days' phrasing, which is minor.",
+      "Criterion 3 text says logistic is cheaper than boosting in '92\u2013100% of resamples'. At 1:1 that is 91.9%, so '92' is rounded up and just misses the 90% scale used elsewhere. It is also inconsistent with the statement 'cheaper at every ratio on test'. The 1:1 saving is only 652 rooms.",
+      "Reminder power calculation uses the top-decile rate on 2017 test bookings (79%) and a 5,078 arrivals/month estimate. Stated success threshold (\u22654 points) equals the MDE, so the test has only 80% power at exactly the threshold. This is not discussed.",
+      "Calibration-fix bullet now says an adjustment is fitted 'for each model', but no check shows this fix works, and the logistic over-prediction beyond 300 days is not a per-hotel\u00d7band(0-30/31-90/91+) effect, so the proposed bands may not capture it.",
+      "Odds-ratio table shows the 'agent_id_*' coefficients without explanation, and 'lead time \u00d71.6 per SD (about 100 days)' is stated without evidence of the SD."
+    ],
+    "summary": "Nine of ten issues are resolved. R3-2 is only partly resolved: the checks were run, but the logistic odds-ratio table has no mechanisms column, and 'known at booking' is asserted in one sentence. The revision adds minor new issues: the 92% vs 91.9% rounding, a success threshold that equals the MDE, and the unsupported '\u2248100 days per SD' claim."
+  }
+}

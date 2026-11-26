@@ -1,0 +1,31 @@
+# Verification: KDD · 6. Interpretation / Evaluation, round 2 issues checked against round 3 version
+
+Verifier: `claude-sonnet-5-5` · 2026-11-26 09:26 UTC · cost $0.13 · prompt: [`r3_verify_prompt.md`](r3_verify_prompt.md) · raw output: [`r3_verify.json`](r3_verify.json)
+
+**False 'fixed' claims:** 0
+
+> Fully resolved: R2-2, R2-3, R2-6, R2-8, R2-9 and R2-12. Partly resolved: R2-1, R2-4, R2-5, R2-7, R2-10 and R2-11, usually because the evidence sits in other sections or the figures don't match. The revision also introduced problems. The popularity base rate and subgroup list changed without explanation, 'live' was added by hand after seeing 5.3, and some quoted lifts (1.17, 1.44) aren't in the 6.1 tables. H3 was reworded a second time. The table claims every issue was fixed, which overstates it.
+
+| Issue | Claimed fixed | Verdict | Evidence |
+|---|---|---|---|
+| R2-1 | yes | partially_resolved | Section 6 now points to 5.2 ("The hypotheses (stated in 5.2)"). It gives the NMI range: "0.38–0.44 over 100 resamples". It also tests the first wording: "fails too: the largest cluster mixes six families". The admission that the 0.5 criterion was added after a first run (NMI 0.42) is not in this section. The table claims it, but it can't be checked here. The code prints a 90% range (5th–95th percentile), but the text says NMI "stays between 0.38 and 0.44", which overstates it. H3 is reworded again, to "no subgroup with a lift above 1.5", and the change is not explained. |
+| R2-2 | yes | resolved | The code prints: "Full data: 42 rules (38 with an intensity item, 4 cross-dimension). Half A: 38 rules (33 and 5)". It lists the 5 full-data rules not mined on half A. The text repeats the counts, and the five-row held-out table now matches the 5 cross-dimension rules of half A. |
+| R2-3 | yes | resolved | The cut-off is now 0.05, and the smallest reachable chance is printed per family (0.666–0.722). The text says: "The test therefore can't confirm single-genre surprises... They stay observations, not findings." |
+| R2-4 | yes | partially_resolved | The crosstab shows C5 (1) and C11 (1). 'Without one-genre clusters' is tested, and a grindcore loop-back is added: "Check whether grindcore stands alone only because its tracks are so short". The members and distinctive features (the 0.51 speechiness figure, for example) are not shown in section 6. The text only says they are in 5.3 and does not name C11 as comedy in 6.1. "Without the two one-genre clusters" gives 90 labels, so only one style genre was removed. |
+| R2-5 | yes | partially_resolved | "K = 11 rests on the silhouette alone (5.3)" and "10 and 11 are equally stable" are stated. The first-cut cluster size changed ("60 or more" to "60", with the earlier "80" never accounted for) and no reason is given. The least-stable list is identical to the old one, so the table's claim that the corrected families explain the changed figures doesn't fit what the text shows. |
+| R2-6 | yes | resolved | "C4 (34 genres) merges 16 rock & metal genres, 9 electronic & dance, 4 pop, 2 reggae & ska (dub, ska), 2 use & mood (happy, party) and groove". C6 is listed "with rockabilly". C2 is "Four electronic genres, all techno and Chicago house". |
+| R2-7 | yes | partially_resolved | The G4 answer is stated directly: "within a genre, sound barely predicts popularity". Explicit is marked as "a lyrics flag, not a sound", and there is an editors/artists line. The numbers don't match: the text says "No audio-only subgroup raises the chance by more than 17%" and H3 says "1.17 for sound alone", but the 6.1 table's largest audio-only lift is 1.10. The 'audio only' column is not in the 6.1 table. "1.44 (explicit, long tracks)" is not in the table either. |
+| R2-8 | yes | resolved | "'Popular' means the top quarter of the song's own genre(s) (3.3)". It also says "not artist fame or sub-style within a genre. Famous artists, for example, may release more explicit songs." The multi-genre rule is only partly given: "ranked in each". |
+| R2-9 | yes | resolved | "lift up to 8.3 (5.3b, first table)"; "3 of the 4 also hold with tercile cut points (5.3b)". |
+| R2-10 | yes | partially_resolved | The crosstab columns are in number order with sizes ("C1 (5) ... C11 (1)"). The clusters are still only C-numbers in this section, with no short names. The names are said to be in 5.3 and the measure definitions in 1.2, but neither appears here. The text uses 'lift' and 'WRAcc' without a gloss. |
+| R2-11 | yes | partially_resolved | Tzanetakis and Cook (2002) is cited, and the text says it "agrees with this". Pachet and Roy is not named in 6.2: it only says "the hit-song-science studies cited in 1.1". The tempo finding now says "contradicts our expectation (1.2)" and has no outside reference. |
+| R2-12 | yes | resolved | The family is now "kids, comedy & stage (non-style)". Style-only agreement uses 91 labels (it was 96), so comedy is out of the style-only computation. |
+
+## New problems introduced by the revision
+
+- The popularity base rate in half B moved from 24.4% to 21.5%. The subgroup list changed (acousticness replaced by 'likely electric', 'energy=low AND instrumental' added), and the pass count went from 4 of 13 to 8 of 14. No cause is given beyond a loop-back that says songs are now ranked in each genre. The reader can't tell why the results shifted.
+- 'live' is appended to the check list by hand, after it was seen in 5.3 ("check_list += [s_ for s_ in [\"live\"]..."). That is a post-hoc choice, and 'live' is then reported as a passing subgroup (0.63).
+- H3 is reworded again, to a 1.5 threshold. The old text said "no lift above 1.3". The first-run NMI 0.42 and the H1 criterion change are not documented in section 6.
+- The numbers in 6.2 item 4 and H3 (1.17 for sound alone, 1.44 explicit and long) don't appear in the 6.1 tables. The largest audio-only lift in the held-out table is 1.10.
+- Loop-back 'Back to step 1, the families' says three labels moved. The statement 'without the two one-genre clusters (90 labels)' removes only one style label, so the count and the wording disagree.
+- The text says 'Comedy is a cluster of its own because it is speech'. The speechiness evidence is not shown in section 6, and the text doesn't name C11 as comedy.

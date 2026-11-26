@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 10:50 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "48432ff5-16dc-4bc1-951c-b47fa6c1e4a8",
+    "duration_ms": 20270,
+    "cost_usd": 1.1709782,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd",
+    "blind_mapping": {
+      "A": "final version (r4_input.md)",
+      "B": "first version (round 1)"
+    }
+  },
+  "output": {
+    "preferred": "A",
+    "scores": {
+      "A": {
+        "coverage": 9,
+        "soundness": 8,
+        "evidence": 9,
+        "alignment": 9,
+        "clarity": 7
+      },
+      "B": {
+        "coverage": 8,
+        "soundness": 7,
+        "evidence": 6,
+        "alignment": 8,
+        "clarity": 7
+      }
+    },
+    "key_differences": [
+      "A compares the other model types on the 9 am inputs (4.6c) and tests yesterday's readings (4.6d), with an alignment check and ranges; B has neither.",
+      "B's summary and 5.4 say the model beats persistence 'on every count' and 'at any cost ratio', resting on 15.7% vs 16.1% false alarms at a cutoff chosen with test knowledge; A labels these figures indicative.",
+      "B's numbers disagree with each other: year changes 0.002 vs 0.001 in the output, a 0.33 vs 0.32 cutoff, and a KS cutoff called 'close' after being treated as drift.",
+      "A computes the 1.0% share of two-day target totals; B states about 1% without evidence.",
+      "A's scoring script adds a low-confidence marker and a withhold option, tied to its stated limitation."
+    ],
+    "rationale": "The two versions are largely identical. A adds analysis the morning model needs (comparing model types on the 9 am inputs, and testing yesterday's readings). It discloses how far its cutoff figures can be trusted and keeps its numbers consistent. B overclaims in its summary and conclusions and has several small mismatches between its text and its outputs."
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 04:58 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "b558fd94-d03c-4b5a-98ed-5d41742a8984",
+    "duration_ms": 77013,
+    "cost_usd": 0.32362820000000003,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd"
+  },
+  "output": {
+    "summary": "This is a much stronger revision, and every round-1 fix I checked is real. There is now a written tie-break rule, tree count is chosen using the time-based folds, a week-block bootstrap shows which gaps are real, the calibration hypothesis is tested with block and time-ordered folds, the model is described, and prediction levels are put in business terms. Four weaknesses remain. The tree grid's winning value is its lowest one. Validation uses only bookings that are made and finished inside a window, so it covers mostly short-lead bookings, not the population that will be scored. The calibration method is picked by a one-group margin on one period, with no noise estimate. And nobody checks whether calibration fixes the larger March\u2013July under-prediction, even though the text says it 'addresses the level'.",
+    "checklist": [
+      {
+        "item_id": "MO1",
+        "status": "Done",
+        "evidence": "4.1 has a table of four techniques giving the reason for each and its main assumption, plus shared assumptions (A1, no normality needed, fixed seed)."
+      },
+      {
+        "item_id": "MO2",
+        "status": "Done",
+        "evidence": "4.2 sets out rolling-origin validation over two periods, selection and input rules fixed before the grid runs, the grid itself, and a test set held back for Phase 5. Fold sizes, cancellation rates and median leads are shown."
+      },
+      {
+        "item_id": "MO3",
+        "status": "Done",
+        "evidence": "Parameter settings are in candidates() and both grid tables. Models are fitted on both folds. The 'Model description' gives trees, leaves and leaf size, permutation importances and logistic odds ratios. It is slightly thin: it never says which way the lead-time effect runs."
+      },
+      {
+        "item_id": "MO4",
+        "status": "Done",
+        "evidence": "Grid assessment, bootstrap gap table, level table, calibration comparison, the drop-one loop-back to Phase 3, and a final 'Model assessment and revised settings' table."
+      }
+    ],
+    "scores": {
+      "coverage": {
+        "score": 9,
+        "justification": "Every CRISP-DM task and output is present and named, and the loop-back to Phase 3 is recorded. The model description only lacks the direction of the main effects."
+      },
+      "soundness": {
+        "score": 7,
+        "justification": "Leakage control, the selection rule, the block-aware calibration and the bootstrap are now sound. Two things could still change conclusions. The selected tree count (150) is the lowest value in the grid. The validation sets keep only bookings finished inside the window (median lead 17\u201321 days), so model choice and calibration are tuned on short-lead bookings. The hard-coded assert is a smaller problem."
+      },
+      "evidence": {
+        "score": 7,
+        "justification": "Most decisions now have evidence behind them. The calibration choice is the exception: it rests on 9 vs 8 groups and a Brier gap of 0.001 on one period, with no noise estimate, although the AUC gaps got one. The arrival-week decision uses a noise level that was never measured for that comparison. 'January\u2013June arrivals come only from 2016' has no output behind it."
+      },
+      "alignment": {
+        "score": 7,
+        "justification": "Translating the level gap into cancellations per 300 bookings is useful, and the arrival-week finding is a real insight. But calibration barely moves the August\u2013December level (24.2% to 24.6%), March\u2013July is never re-checked, and the chosen calibration's largest group miss is worse (9.7 vs 5.4 points). So the overbooking case is not shown to be served."
+      },
+      "clarity": {
+        "score": 8,
+        "justification": "The order is clear and most cells end with a plain takeaway. Some issues remain: AUC and 'block' are still not glossed in plain words, 'cat__' prefixes appear in the odds table, Brier values are rounded inconsistently (0.16 vs 0.1613), and the 'rooms per 300 bookings' column is labelled as rooms when it counts cancellations."
+      }
+    },
+    "issues": [
+      {
+        "id": "R2-1",
+        "dimension": "soundness",
+        "severity": "major",
+        "location": "product([15, 31], [20, 100], [150, 300, 600]) / \"Fewer trees do better here.\"",
+        "problem": "150 trees wins in both grids and in every leaf setting, and 150 is the lowest value tested. The best setting may be lower, so 'fewer trees do better' is only shown down to the grid edge. The learning rate is fixed at 0.05, so the trade-off between tree count and learning rate is never explored.",
+        "fix": "Extend the grid downward (e.g. 50, 100 trees) or add a learning rate of 0.1. Confirm that the optimum lies inside the grid, and report the result."
+      },
+      {
+        "id": "R2-2",
+        "dimension": "soundness",
+        "severity": "major",
+        "location": "check = data[(data[\"booking_date\"] >= start) & (data[\"booking_date\"] < end) & (dep <= end)] / \"validation median lead 17.0 / 21.0\"",
+        "problem": "Validation keeps only bookings that are both made and finished inside a five-month window. Long-lead bookings are therefore dropped, but at deployment they are scored too, and they matter most for deposits and overbooking. Adding a second period doesn't fix this, because it has the same skew (median 17 days). AUC, the selection between models and the calibration are all tuned on an unrepresentative population, and lead time is the top input.",
+        "fix": "Evaluate on all bookings made in each window whose outcome is known before the test cut-off, or at least report AUC and the mean predicted vs actual rate by lead-time band (e.g. 0\u201330, 31\u201390, 90+ days). State how far the conclusions carry to long-lead bookings."
+      },
+      {
+        "id": "R2-3",
+        "dimension": "alignment",
+        "severity": "major",
+        "location": "\"Calibration, next, addresses the level.\"",
+        "problem": "Calibration is tested only on August\u2013December, where the gap was already only \u22121.0 point. The larger March\u2013July gap (\u22123.6 points, about 11 cancellations per 300 bookings) is never re-checked. The chosen Platt scaling moves the mean prediction only from 24.2% to 24.6%, and it makes the worst group miss larger (9.7 vs 5.4 points). The overbooking claim is therefore not shown.",
+        "fix": "Apply make_final on the March\u2013July fold too, and report the mean predicted vs actual rate and the largest group miss for both periods, in cancellations per 300 bookings. Identify the group with the 9.7-point miss and say what it means for deposit or overbooking decisions. If the level stays low, say so."
+      },
+      {
+        "id": "R2-4",
+        "dimension": "evidence",
+        "severity": "major",
+        "location": "\"Decision (rule: the most groups within tolerance, then the lower Brier score): Platt scaling on 5 folds by block\"",
+        "problem": "The calibration rule does not appear among the 4.2 rules fixed before the grid ran. It is applied to seven options scored on the same single period. The winning margins are one group out of ten and Brier 0.1600 vs 0.1607/0.1610, with no noise estimate, although the AUC gaps got a bootstrap. Platt fitted on the last 3 months ties on groups, has a much smaller largest gap (5.5 points) and respects time.",
+        "fix": "Move the calibration rule into 4.2. Bootstrap the Brier differences, or run the comparison on both periods. If the options can't be told apart, say so and justify the choice with a secondary criterion, such as the largest gap or time-ordering."
+      },
+      {
+        "id": "R2-5",
+        "dimension": "evidence",
+        "severity": "minor",
+        "location": "\"it brings a gain of 0.003 in average AUC ... That is smaller than the resampling noise between similar models\"",
+        "problem": "The 4.2 input rule needs a gain larger than the noise, but no noise is measured for the with/without-week comparison. The calibration evidence is mixed: dropping the week worsens the March\u2013July level (\u22121.4 to \u22123.6 points) and improves August\u2013December. 'January\u2013June arrivals come only from 2016' is asserted without an output.",
+        "fix": "Run the week-block bootstrap on the with/without-week pair. Show the count of training bookings by arrival month and year for the final fit set. State plainly that the decision trades a worse March\u2013July level for a better autumn level."
+      },
+      {
+        "id": "R2-6",
+        "dimension": "evidence",
+        "severity": "minor",
+        "location": "\"Real in both.\" / \"Real.\"",
+        "problem": "The bootstrap resamples validation weeks with the models held fixed. It ignores variation from refitting on different data, so 'real' is somewhat overstated.",
+        "fix": "Add one sentence saying the ranges cover sampling of validation weeks only, not refitting variation."
+      },
+      {
+        "id": "R2-7",
+        "dimension": "coverage",
+        "severity": "minor",
+        "location": "\"On August\u2013December 2016, it relies most on lead time and agent\"",
+        "problem": "The model description says which inputs matter but not which way their effects run. For example, how risk changes with lead time, or which agent types are high-risk, is not stated for the boosting model.",
+        "fix": "Add a partial-dependence plot or a binned table for lead time, plus one plain sentence (e.g. 'risk rises steeply up to about X days, then flattens')."
+      },
+      {
+        "id": "R2-8",
+        "dimension": "soundness",
+        "severity": "minor",
+        "location": "assert CAL_CHOICE == \"Platt, 5 folds by block\"  # make_final below implements this choice",
+        "problem": "make_final hard-codes the method instead of reading CAL_CHOICE, and the assert breaks the notebook if a rerun picks differently. The text also doesn't show make_boosting, so 'early stopping off' can't be checked in this phase.",
+        "fix": "Build make_final from CAL_CHOICE (method and fold type), and remove the assert. Show the make_boosting signature, or print booster.early_stopping."
+      },
+      {
+        "id": "R2-9",
+        "dimension": "clarity",
+        "severity": "minor",
+        "location": "\"AUC measures ranking\"; \"copies of the same block\"; \"cat__agent_id_30\"; \"rooms per 300 bookings\"; Brier \"0.16\"",
+        "problem": "AUC and 'block' still get no plain-language gloss in the prose. The odds table shows raw pipeline names. The level column says rooms but counts cancellations. Brier is shown as 0.16 next to 0.1613.",
+        "fix": "Gloss AUC (e.g. 'the chance a random cancelled booking scores higher than a random kept one') and block ('identical bookings made together, e.g. a tour group'). Strip the 'cat__' prefixes. Rename the column 'cancellations missed per 300 bookings'. Format Brier to 4 decimals throughout."
+      }
+    ],
+    "top_revisions": [
+      "Score make_final on both validation periods and report the mean predicted vs actual rate and the largest group miss in cancellations per 300 bookings, so the claim that calibration fixes the level is shown, not assumed.",
+      "Fix or report on the short-lead skew of the validation sets: include bookings whose outcome is known before the test cut-off, or report metrics by lead-time band.",
+      "Extend the tree grid below 150 (or vary the learning rate) so the chosen setting is not at the grid edge.",
+      "Put the calibration rule in 4.2, and add a noise estimate (bootstrap or second period) before choosing Platt by block over close alternatives.",
+      "Add the direction of the main effects to the model description, and bootstrap the with/without-arrival-week comparison."
+    ]
+  }
+}

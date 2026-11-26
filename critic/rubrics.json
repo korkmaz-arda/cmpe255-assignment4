@@ -1,0 +1,215 @@
+{
+  "crisp-dm": {
+    "methodology": "CRISP-DM",
+    "persona": "crisp-dm",
+    "notebook": "crisp-dm/crisp_dm_hotel_bookings.ipynb",
+    "readme": "crisp-dm/README.md",
+    "brief": "Dataset: Hotel Booking Demand (Antonio, Almeida & Nunes, 2019), 119,390 bookings at a city hotel and a resort hotel in Portugal, arrivals July 2015 to August 2017, 37% cancelled. Business question: at the moment a booking is made, how likely is it to be cancelled? The score should support overbooking levels, deposit policies and targeted reminders. Audience: a course grader and Medium readers, so the notebook must be rigorous but plain and accessible.",
+    "phases": {
+      "1": {
+        "name": "Business Understanding",
+        "slug": "business_understanding",
+        "items": [
+          {"id": "BU1", "task": "Determine business objectives", "outputs": "background; business objectives; business success criteria"},
+          {"id": "BU2", "task": "Assess situation", "outputs": "inventory of resources; requirements, assumptions and constraints; risks and contingencies; terminology; costs and benefits"},
+          {"id": "BU3", "task": "Determine data mining goals", "outputs": "data mining goals; data mining success criteria"},
+          {"id": "BU4", "task": "Produce project plan", "outputs": "project plan; initial assessment of tools and techniques"}
+        ]
+      },
+      "2": {
+        "name": "Data Understanding",
+        "slug": "data_understanding",
+        "items": [
+          {"id": "DU1", "task": "Collect initial data", "outputs": "initial data collection report"},
+          {"id": "DU2", "task": "Describe data", "outputs": "data description report"},
+          {"id": "DU3", "task": "Explore data", "outputs": "data exploration report"},
+          {"id": "DU4", "task": "Verify data quality", "outputs": "data quality report"}
+        ]
+      },
+      "3": {
+        "name": "Data Preparation",
+        "slug": "data_preparation",
+        "items": [
+          {"id": "DP1", "task": "Select data", "outputs": "rationale for inclusion/exclusion"},
+          {"id": "DP2", "task": "Clean data", "outputs": "data cleaning report"},
+          {"id": "DP3", "task": "Construct data", "outputs": "derived attributes; generated records"},
+          {"id": "DP4", "task": "Integrate data", "outputs": "merged data"},
+          {"id": "DP5", "task": "Format data", "outputs": "reformatted data; dataset; dataset description"}
+        ]
+      },
+      "4": {
+        "name": "Modeling",
+        "slug": "modeling",
+        "items": [
+          {"id": "MO1", "task": "Select modeling technique", "outputs": "modeling technique; modeling assumptions"},
+          {"id": "MO2", "task": "Generate test design", "outputs": "test design"},
+          {"id": "MO3", "task": "Build model", "outputs": "parameter settings; models; model descriptions"},
+          {"id": "MO4", "task": "Assess model", "outputs": "model assessment; revised parameter settings"}
+        ]
+      },
+      "5": {
+        "name": "Evaluation",
+        "slug": "evaluation",
+        "items": [
+          {"id": "EV1", "task": "Evaluate results", "outputs": "assessment of data mining results with respect to business success criteria; approved models"},
+          {"id": "EV2", "task": "Review process", "outputs": "review of process"},
+          {"id": "EV3", "task": "Determine next steps", "outputs": "list of possible actions; decision"}
+        ]
+      },
+      "6": {
+        "name": "Deployment",
+        "slug": "deployment",
+        "items": [
+          {"id": "DE1", "task": "Plan deployment", "outputs": "deployment plan"},
+          {"id": "DE2", "task": "Plan monitoring and maintenance", "outputs": "monitoring and maintenance plan"},
+          {"id": "DE3", "task": "Produce final report", "outputs": "final report; final presentation"},
+          {"id": "DE4", "task": "Review project", "outputs": "experience documentation"}
+        ]
+      }
+    }
+  },
+  "semma": {
+    "methodology": "SEMMA",
+    "persona": "semma",
+    "notebook": "semma/semma_rain_australia.ipynb",
+    "readme": "semma/README.md",
+    "brief": "Dataset: Rain in Australia (weatherAUS from the rattle R package; source: Australian Bureau of Meteorology), 145,460 daily observations from 49 stations, November 2007 to June 2017. Goal: predict RainTomorrow (more than 1 mm of rain the next day) from a station's observations today, beating the persistence rule 'rain tomorrow if it rained today'. Models are assessed SAS-style (ROC/AUC, Gini, KS, lift and captured response by decile). Audience: a course grader and Medium readers, so the notebook must be rigorous but plain and accessible.",
+    "phases": {
+      "1": {
+        "name": "Sample",
+        "slug": "sample",
+        "items": [
+          {"id": "SA1", "task": "Input data and variable roles", "outputs": "data source description; target, input, ID and rejected roles", "sas_nodes": "Input Data"},
+          {"id": "SA2", "task": "Sampling design", "outputs": "how rows are sampled and why; handling of rows without a target; representativeness", "sas_nodes": "Sample"},
+          {"id": "SA3", "task": "Data partition", "outputs": "training/validation/test partitions that avoid leakage between neighbouring days; check that each is representative", "sas_nodes": "Data Partition"}
+        ]
+      },
+      "2": {
+        "name": "Explore",
+        "slug": "explore",
+        "items": [
+          {"id": "EX1", "task": "Univariate analysis", "outputs": "distributions and summary statistics of inputs", "sas_nodes": "StatExplore, Graph Explore"},
+          {"id": "EX2", "task": "Target relationships", "outputs": "rain rate by input, station and season", "sas_nodes": "StatExplore, MultiPlot"},
+          {"id": "EX3", "task": "Multivariate analysis", "outputs": "correlations, redundant variables", "sas_nodes": "Variable Clustering"},
+          {"id": "EX4", "task": "Data issues", "outputs": "missing-data patterns by station and variable; outliers", "sas_nodes": "StatExplore"},
+          {"id": "EX5", "task": "Variable screening", "outputs": "shortlist of candidate inputs with reasons", "sas_nodes": "Variable Selection"}
+        ]
+      },
+      "3": {
+        "name": "Modify",
+        "slug": "modify",
+        "items": [
+          {"id": "MD1", "task": "Station-level missing variables", "outputs": "treatment of variables a station never records", "sas_nodes": "Impute, Drop"},
+          {"id": "MD2", "task": "Imputation", "outputs": "imputed inputs and missing-value indicators", "sas_nodes": "Impute"},
+          {"id": "MD3", "task": "Encoding", "outputs": "encoded wind directions and categorical inputs", "sas_nodes": "Transform Variables, Interactive Grouping"},
+          {"id": "MD4", "task": "Transformations", "outputs": "transformed skewed inputs", "sas_nodes": "Transform Variables"},
+          {"id": "MD5", "task": "Derived features", "outputs": "physically meaningful derived features", "sas_nodes": "Transform Variables"},
+          {"id": "MD6", "task": "Final modeling table", "outputs": "preprocessing pipeline fitted on training data only; change log", "sas_nodes": "Metadata"}
+        ]
+      },
+      "4": {
+        "name": "Model",
+        "slug": "model",
+        "items": [
+          {"id": "ML1", "task": "Persistence baseline", "outputs": "baseline predictions and performance", "sas_nodes": "(baseline)"},
+          {"id": "ML2", "task": "Regression model", "outputs": "fitted logistic regression", "sas_nodes": "Regression"},
+          {"id": "ML3", "task": "Decision tree", "outputs": "fitted tree and readable rules", "sas_nodes": "Decision Tree"},
+          {"id": "ML4", "task": "Neural network", "outputs": "fitted network", "sas_nodes": "Neural Network"},
+          {"id": "ML5", "task": "Ensemble / boosting", "outputs": "fitted gradient boosting model", "sas_nodes": "Gradient Boosting"},
+          {"id": "ML6", "task": "Tuning on validation", "outputs": "hyperparameters chosen on validation data only", "sas_nodes": "(node properties)"}
+        ]
+      },
+      "5": {
+        "name": "Assess",
+        "slug": "assess",
+        "items": [
+          {"id": "AS1", "task": "Model comparison", "outputs": "ROC/AUC, Gini, KS, misclassification on validation", "sas_nodes": "Model Comparison"},
+          {"id": "AS2", "task": "Lift and captured response", "outputs": "decile table; cumulative lift and captured-response charts", "sas_nodes": "Model Comparison"},
+          {"id": "AS3", "task": "Calibration and per-station performance", "outputs": "calibration curve; metrics by station", "sas_nodes": "Cutoff"},
+          {"id": "AS4", "task": "Champion on the test period", "outputs": "final performance vs persistence baseline; cutoff choice", "sas_nodes": "Score, Cutoff"},
+          {"id": "AS5", "task": "Limitations", "outputs": "written limitations and risks", "sas_nodes": "-"}
+        ]
+      },
+      "6": {
+        "name": "Scoring and Deployment",
+        "slug": "scoring_deployment",
+        "items": [
+          {"id": "SC1", "task": "Export scoring pipeline", "outputs": "saved preprocessing + model pipeline", "sas_nodes": "Score Code Export"},
+          {"id": "SC2", "task": "Score new observations", "outputs": "scoring script/app and example output", "sas_nodes": "Score"}
+        ]
+      }
+    }
+  },
+  "kdd": {
+    "methodology": "KDD",
+    "persona": "kdd",
+    "notebook": "kdd/kdd_spotify_tracks.ipynb",
+    "readme": "kdd/README.md",
+    "brief": "Dataset: Spotify Tracks Dataset (Kaggle, collected from the Spotify Web API), 114,000 rows, 114 genres x 1,000 tracks, with popularity and Spotify audio features. Knowledge goals: what audio characteristics define genres; how a data-driven genre map compares with the usual human grouping of music; which combinations of audio characteristics go together and which mark unusually popular or unpopular tracks. Audience: a course grader and Medium readers, so the notebook must be rigorous but plain and accessible.",
+    "phases": {
+      "1": {
+        "name": "Domain Understanding and Goals",
+        "slug": "domain_understanding",
+        "items": [
+          {"id": "KD1", "task": "Understand the application domain and prior knowledge (Fayyad step 1)", "outputs": "what the audio features measure and their limits; how genres are usually grouped"},
+          {"id": "KD2", "task": "Identify the goals of the end user", "outputs": "knowledge goals; what would count as new, useful knowledge"}
+        ]
+      },
+      "2": {
+        "name": "Selection",
+        "slug": "selection",
+        "items": [
+          {"id": "SE1", "task": "Create the target dataset (Fayyad step 2)", "outputs": "target dataset and provenance; unit of analysis; attributes used; selection bias inherited from the collector"}
+        ]
+      },
+      "3": {
+        "name": "Preprocessing",
+        "slug": "preprocessing",
+        "items": [
+          {"id": "PR1", "task": "Data cleaning and preprocessing (Fayyad step 3)", "outputs": "duplicates and multi-genre tracks; missing and invalid values; noise; decisions and their effect on row counts"}
+        ]
+      },
+      "4": {
+        "name": "Transformation",
+        "slug": "transformation",
+        "items": [
+          {"id": "TR1", "task": "Data reduction and projection (Fayyad step 4)", "outputs": "scaled features; genre profiles; low-dimensional projections; discretized features for rule mining"}
+        ]
+      },
+      "5": {
+        "name": "Data Mining",
+        "slug": "data_mining",
+        "items": [
+          {"id": "DM1", "task": "Match goals to a data mining method (Fayyad step 5)", "outputs": "goal-to-method mapping"},
+          {"id": "DM2", "task": "Choose algorithms and hypotheses (Fayyad step 6)", "outputs": "chosen algorithms and parameters with reasons"},
+          {"id": "DM3", "task": "Data mining (Fayyad step 7)", "outputs": "clusters / genre map, association rules, popularity subgroups"}
+        ]
+      },
+      "6": {
+        "name": "Interpretation / Evaluation",
+        "slug": "interpretation_evaluation",
+        "items": [
+          {"id": "IE1", "task": "Interpret mined patterns (Fayyad step 8)", "outputs": "validity and stability of patterns; plain-language interpretation; comparison with prior knowledge; new vs obvious findings; possible loop-backs"}
+        ]
+      },
+      "7": {
+        "name": "Using the Discovered Knowledge",
+        "slug": "using_knowledge",
+        "items": [
+          {"id": "UK1", "task": "Act on the discovered knowledge (Fayyad step 9)", "outputs": "knowledge incorporated into a tool or report; documentation; conflicts with prior beliefs resolved"}
+        ]
+      }
+    }
+  },
+  "notebook_review": {
+    "name": "Whole notebook",
+    "slug": "notebook",
+    "items": [
+      {"id": "NB1", "task": "End-to-end completeness", "outputs": "every phase of the methodology is present and complete; nothing left as a stub"},
+      {"id": "NB2", "task": "Phase handoffs and loop-backs", "outputs": "each phase uses what the previous one found; iterations are documented"},
+      {"id": "NB3", "task": "Executive summary", "outputs": "a short summary at the top a non-specialist can follow"},
+      {"id": "NB4", "task": "Consistency", "outputs": "consistent terms, numbers and conclusions across the notebook"},
+      {"id": "NB5", "task": "Conclusions and limitations", "outputs": "clear conclusions tied to the goal; honest limitations"}
+    ]
+  }
+}

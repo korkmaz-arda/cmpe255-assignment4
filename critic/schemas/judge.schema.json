@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "preferred",
+    "scores",
+    "key_differences",
+    "rationale"
+  ],
+  "properties": {
+    "preferred": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "tie"
+      ]
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "A",
+        "B"
+      ],
+      "properties": {
+        "A": {
+          "$ref": "#/$defs/dims"
+        },
+        "B": {
+          "$ref": "#/$defs/dims"
+        }
+      }
+    },
+    "key_differences": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rationale": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "dims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage",
+        "soundness",
+        "evidence",
+        "alignment",
+        "clarity"
+      ],
+      "properties": {
+        "coverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "soundness": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "evidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "alignment": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "clarity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    }
+  }
+}

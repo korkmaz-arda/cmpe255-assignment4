@@ -1,0 +1,13 @@
+# Changes after round 1 critique: CRISP-DM · 1. Business Understanding
+
+Action is one of: Fixed · Partially fixed · Declined (with reason).
+
+| Issue | Severity | Action | What changed / reason | Where |
+|---|---|---|---|---|
+| R1-1 | major | Fixed | Added assumption A4 (one room per booking; hotel full on nights it overbooks; stylised worst case). Replaced the per-booking cost wording with a per-hotel, per-night cost model: expected cancelled rooms = sum of predicted probabilities over bookings occupying the night; shortfall = walked guests × c_walk, excess = empty rooms × c_empty; flat-rate comparison uses historical rate × bookings. | 1.2 Assumptions (A4); 1.2 Costs and benefits ("How the cost is computed") |
+| R1-2 | major | Fixed | Split now defined on booking date (arrival − lead time). Training = bookings made and arrived before the cutoff, so all labels were known; bookings straddling the cutoff are excluded from training; validation/test = bookings made after the cutoff. Added the arrival-window truncation limitation (late test bookings skew to short lead times) and where it is handled. | 1.4 "Time-based split"; 1.1 success criterion wording; 1.3 intro sentence |
+| R1-3 | major | Fixed | Objective 2 reworded to "prioritise"; objective 3 reworded to "find factors associated with cancellation, to decide which policy changes are worth testing". Added a paragraph that scores are associational, and that intervention effects need an A/B test. Data mining goal 2 now says "associated with" and notes associations ≠ causes. | 1.1 Business objectives (+ new paragraph); 1.3 goal 2 |
+| R1-4 | minor | Fixed | New risk row: columns may hold the booking's final state (e.g. deposit_type, adr), with the "Non Refund" anomaly as the warning sign; contingency: treat as suspect until 2.4, and test the model with and without columns whose timing can't be established. | 1.2 Risks and contingencies table |
+| R1-5 | minor | Fixed | Pre-registered thresholds: AUC ≥ best baseline + 0.05 with a 95% bootstrap CI of the difference excluding zero; Brier below both baselines; each calibration bin (≥100 bookings) within 5 percentage points; cost lower than flat rate at every ratio 1:1–4:1. Added a sentence that targets are fixed before modelling. | 1.3 success-criteria table; 1.2 cost ratios |
+| R1-6 | minor | Fixed | Project plan table now has Effort and Depends on / decision point columns, including the 2.4 gate, the Phase 4 loop-back rule and the Phase 5 approval rule; critique effort noted. | 1.4 project plan table |
+| R1-7 | minor | Fixed | Plain one-line explanations added for Platt/isotonic scaling and permutation importance. | 1.4 Initial assessment of tools and techniques |

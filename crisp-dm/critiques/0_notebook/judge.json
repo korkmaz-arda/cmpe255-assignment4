@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 10:53 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "59b9c334-5b33-480c-b7d2-eca29779cc1a",
+    "duration_ms": 23392,
+    "cost_usd": 1.4172742,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd",
+    "blind_mapping": {
+      "A": "final version (r4_input.md)",
+      "B": "first version (round 1)"
+    }
+  },
+  "output": {
+    "preferred": "A",
+    "scores": {
+      "A": {
+        "coverage": 9,
+        "soundness": 8,
+        "evidence": 9,
+        "alignment": 9,
+        "clarity": 7
+      },
+      "B": {
+        "coverage": 8,
+        "soundness": 6,
+        "evidence": 7,
+        "alignment": 7,
+        "clarity": 7
+      }
+    },
+    "key_differences": [
+      "A adds a fairer per-night flat baseline and argues why the per-booking rate is biased low on test nights. Its quoted savings fall to 31\u201336% (logistic) and 19\u201325% (boosting). B reports only the flattering 35\u201349% figures.",
+      "B's reminder power calculation ignores that 93% of the top-risk decile are blocks, Non Refund or groups. A computes a design effect of about 19 and redesigns the test around individual guests.",
+      "A adds a separate, agent-randomised test of release terms for tour-operator blocks, a non-obvious action tied to objective 3.",
+      "B is inconsistent on scoring time: 1.1 and 1.3 say 'the moment a booking is made', but 3.3 says end of day. A records the scope change in Phase 1.",
+      "A's business alarm fires for the city hotel against the fairer baseline, showing a real weakness. B's never fires.",
+      "A's executive summary is bulleted, states the caveats, and puts the scorecard first. B's summary is one dense paragraph, though B is more concise overall."
+    ],
+    "rationale": "The two notebooks are identical through Phase 4. In Phase 5\u20136, A fixes a real soundness flaw in B: B's reminder test is sized as if the top-risk bookings were independent, but they are mostly blocks that cancel together. A also adds a fairer baseline that honestly shrinks the headline savings, and keeps the scoring-time scope change consistent across the notebook. A is longer, but the extra content changes the conclusions and the pilot design, so A is better overall."
+  }
+}

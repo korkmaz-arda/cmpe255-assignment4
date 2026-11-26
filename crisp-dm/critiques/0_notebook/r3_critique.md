@@ -1,0 +1,45 @@
+# Critique: CRISP-DM · Whole notebook, round 3
+
+Critic: `claude-opus-5-5` · 2026-11-26 10:36 UTC · cost $0.88 · prompt: [`r3_prompt.md`](r3_prompt.md) · raw output: [`r3_critique.json`](r3_critique.json) · reviewed: [`r3_input.md`](r3_input.md)
+
+| Methodology coverage | Technical soundness | Evidence & reasoning | Goal alignment & insight | Clarity & accessibility | Blocking issues |
+|---|---|---|---|---|---|
+| **9**/10 | **8**/10 | **8**/10 | **9**/10 | **7**/10 | **0** |
+
+> Round 3 fixes the round-2 problems that mattered. Reminders in the deployment plan now go to individual guests, and block bookings have their own test randomised by agent. The business alarm, the go rule and the revert rule now use the fairer per-night flat rate, and I checked the alarm against the 6.2 table. The reminder-test rule and the headline figures in 5.2 and 1.3 are now consistent. What remains is mostly about reading order and loose ends. 5.1 still places the cost verdict after the reminder-sizing section. The robustness checks are still run only against the weaker per-booking baseline. Some wording about flat-rate levels is inconsistent, and the helper-file URL is still not pinned.
+
+## Methodology checklist
+
+| Item | Status | Evidence |
+|---|---|---|
+| NB1 | Done | All six phases and every CRISP-DM task output are present and developed. Nothing is left as a stub. |
+| NB2 | Done | Loop-backs are recorded: previous_cancellations (3.1 back to 2.4), arrival week (4.4 back to Phase 3), the post-test model switch (5.1, 5.2) and the per-night baseline (1.3 note). 5.3's redesign is now carried into 6.1 steps 6 and 7 and into 6.2. |
+| NB3 | Done | 'Result in brief' at the top is plain, quotes the fair-baseline figures first, and states the caveats and the pilot decision. |
+| NB4 | Weak | Headline numbers match the outputs (19–25%, 31–36%, 35–40%, 45–49%, AUC 0.79/0.66). Some wording is inconsistent: 5.3 and 6.1 mention 'the flat-rate level' (singular) and 'the three overbooking levels', but there are now two flat rates. The 6.1 table also has two steps numbered 7. |
+| NB5 | Done | The 6.3 conclusions tie back to the objectives. The limitations cover the stylised costs, the biased per-booking baseline, group dependence, scope and test-set exposure. |
+
+## Score justifications
+
+- **Methodology coverage (9):** Every required task and output is present, named in CRISP-DM terms, with loop-backs recorded. The 5.3 redesign now reaches the 6.1 plan. Not quite 10 because of small loose ends in the plan (duplicate step number, app levels described loosely).
+- **Technical soundness (8):** The R2-2 fix is correct. I checked the 6.2 alarm logic against the table: City is dearer in July and August, so the alarm fires once, and it never fires against the per-booking rate. The reminder rule now uses significance alone. Remaining slips are minor: REPO_RAW still points to main, and the 6.1 equality check covers only the logistic levels, not the newly saved per-night flat-rate factor.
+- **Evidence & reasoning (8):** Claims are backed by outputs and post-hoc steps are disclosed. One gap: the robustness check (sensitivity to the widening factor) and the 'share of saving from better forecasts' figure are computed only against the per-booking flat rate, which is biased 21.5 rooms low. Yet the notebook says the per-night figures are the ones to quote.
+- **Goal alignment & insight (9):** Everything traces back to the objectives. The split between guest reminders and agent-level block terms is a specific, non-obvious action that also serves objective 3. One missed 'so what': the dry run shows the revert rule would have reverted the City hotel in August, and the notebook doesn't say what the pilot should do about it.
+- **Clarity & accessibility (7):** The summary and phase openers are plain, and the diagnostic takeaways help. But 5.1 still makes the reader go through the cost, bootstrap, diagnostic, validation, under-prediction and reminder-sizing outputs before reaching the 'Criterion 3, cost' explanation. The diagnostics have no markdown header, and their takeaways are grouped in one paragraph rather than placed under each table.
+
+## Issues
+
+| ID | Dimension | Severity | Location | Problem | Fix |
+|---|---|---|---|---|---|
+| R3-1 | clarity | major | 5.1: '**Criterion 3, cost: pass, and logistic regression is cheaper.**' appears only after the reminder-sizing cell ('Who is on the reminder list, and how big a test is needed') | The cost verdict comes after about eight cost-related outputs and an unrelated reminder-sizing section. A Medium reader sees the cost tables with no explanation, then reads about A/B test power, and only then finds out what the cost tables meant. The takeaways from R2-3 are grouped in one italic paragraph, and there is still no 'Diagnostic' markdown header, so readers can't tell which cells to skip. | Move the 'Criterion 3, cost' markdown so it sits directly after the cost table and its bootstrap cell. Put the diagnostics under a markdown header '#### Cost diagnostics (safe to skip)'. Move the reminder-sizing markdown and its code to the end of 5.1, or into 5.3, where they are used. |
+| R3-2 | evidence | minor | Sensitivity cell: 'sens[...] = ... 1 - t[m][r] / t["flat rate"][r]' and counterfactual 'model forecasts + flat-rate ranges', with the text 'Robustness... stays at 28–33% for boosting and 47–49%' and 'keeps 54–100% of its saving' | Both robustness checks compare against the per-booking flat rate, whose nightly forecast is 21.5 rooms low. So the 'better forecasts' share mainly measures that baseline's bias. The notebook says the per-night figures (19–25%, 31–36%) are the ones to quote, but it never shows that they hold across widening factors. | Add 'flat rate (recent nights)' to the sensitivity loop and to the counterfactual. Report the per-night savings at ×3, ×4 and ×6, and the forecast share against the per-night rate, in the takeaway line. |
+| R3-3 | alignment | minor | 6.2: 'Two in a row happen once, so the alarm fires at the end of August for the city hotel... The suggestion still wins overall, but not every month, which is why the pilot keeps the revert rule.' | Under the 5.3 rules, this dry run means the City hotel would have been reverted to the flat rate. In July, logistic regression cost nearly twice the per-night flat rate (1,232 against 668), at the same time as the +7.1-point over-prediction and 65% nightly coverage. The notebook doesn't say whether this is the over-prediction risk 5.1 warned about, or what the pilot should do before a revert happens. | Add a sentence linking City July's cost to the +7.1-point summer over-prediction. State whether the monthly per-hotel, per-band adjustment in 5.3 is expected to prevent it, and whether a revert for one hotel only is intended. |
+| R3-4 | clarity | minor | 5.3: 'the logistic level (the suggestion), the boosting level and the flat-rate level'; 6.1 step 4: 'the three overbooking levels per night'; 6.1 app text: 'the boosting level and the flat-rate level'; 6.1 table: two rows numbered '7.' | There are now two flat baselines, and the changes table says the app shows both. The text still refers to one flat-rate level and three levels per night, while step 5 logs 'all four levels'. Readers can't tell which flat rate the manager sees. The step numbering is also duplicated. | Use 'both flat-rate levels (per booking and per night)' in 5.3 and 6.1. Change step 4's output to 'four model and flat-rate levels per night'. Renumber 'Go / no-go' as step 8. |
+| R3-5 | soundness | minor | 0. Setup: 'REPO_RAW = "https://raw.githubusercontent.com/korkmaz-arda/cmpe255-assignment4/main"'; 6.1 check 3 compares only 'meta["variance_factor"]["logistic"]' levels | The reason for not pinning the URL doesn't hold. The previous commit already contains the same helper files, and a follow-up commit can update the pin. The new per-night flat-rate level in the app is not covered by any equality check, so the claim in the changes table that the app shows it correctly can't be verified. | Pin REPO_RAW to the latest commit SHA that contains cost_model.py and features.py. Extend check 3 to the boosting and both flat-rate levels, using the saved factors in model_meta.json. |
+
+## Top revisions
+
+1. Reorder 5.1 so the 'Criterion 3, cost' explanation comes right after the cost and bootstrap tables, put the diagnostics under a 'safe to skip' header, and move reminder sizing to the end of 5.1 or into 5.3.
+2. Rerun the sensitivity and counterfactual checks against the per-night flat rate, and quote those figures in the takeaway.
+3. Explain the dry-run revert for the City hotel (July cost against the per-night rate, linked to the +7.1-point over-prediction), and say whether the pilot's adjustment is expected to prevent it.
+4. Make the flat-rate wording consistent (two flat levels, four levels per night) and renumber the duplicate step 7.
+5. Pin REPO_RAW to a commit SHA and extend the 6.1 level-equality check to every level the app shows.

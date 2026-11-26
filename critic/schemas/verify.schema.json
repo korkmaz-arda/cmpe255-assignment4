@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["results", "new_problems", "summary"],
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["issue_id", "claimed_fixed", "verdict", "evidence"],
+        "properties": {
+          "issue_id": {"type": "string"},
+          "claimed_fixed": {"type": "boolean", "description": "True if the author's changes table says it was fixed (fully or partially)."},
+          "verdict": {"type": "string", "enum": ["resolved", "partially_resolved", "not_resolved", "declined_justified", "declined_unjustified"]},
+          "evidence": {"type": "string", "description": "Quote from the new version, or what is missing."}
+        }
+      }
+    },
+    "new_problems": {"type": "array", "items": {"type": "string"}},
+    "summary": {"type": "string"}
+  }
+}

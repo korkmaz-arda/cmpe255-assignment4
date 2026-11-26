@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 04:56 UTC",
+    "model_requested": "sonnet",
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "c794af16-3bba-46f6-8f03-118d9cca9572",
+    "duration_ms": 20124,
+    "cost_usd": 0.1592504,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd"
+  },
+  "output": {
+    "results": [
+      {
+        "issue_id": "R1-1",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"The test bookings are used here for the formal evaluation. 5.2 explains how earlier exploratory runs touched them.\""
+      },
+      {
+        "issue_id": "R1-2",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "New scorecard row \"Nightly ranges (1.2) ... 73% (model), 74% (flat rate) \u2705 Pass\". Coverage is now above the 70% floor (73%), so it is no longer a failure that needs listing as a condition."
+      },
+      {
+        "issue_id": "R1-3",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "The cost table now has the lead-time and logistic columns, each with its own factor (3/4/8/4). A sensitivity cell shows factors x3, x4 and x6 (35.1\u201340.1% saving). The bootstrap compares the model against logistic regression. The finding that logistic is cheaper on test nights is reported openly."
+      },
+      {
+        "issue_id": "R1-4",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "The table gives forecast error (15.6 vs 27.5), bias and range width (48.7 vs 78.6) per method. The counterfactual with the flat rate's ranges gives \"share of saving from better forecasts %\" of 100.4/73.5/61.0/54.3. The text concludes that most of the saving comes from better forecasts."
+      },
+      {
+        "issue_id": "R1-5",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"These gains are consistent with 2.4's timing evidence... The gain could be partly genuine, for example if some special requests are made at booking, so this is a reasoned exclusion, not a proof.\""
+      },
+      {
+        "issue_id": "R1-6",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"Overall the model predicts 29.8% against an actual 31.7%\", traced to long-lead bookings. The re-check table now has a bookings column (7 bookings in the 400\u2013800 band) and the text says \"only 276 ... Treat that part of the curve as uncertain\". There is a separate \"A caution on these curves\" paragraph on correlated inputs."
+      },
+      {
+        "issue_id": "R1-7",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "5.3 sets a six-month scope, a daily routine and monthly measures (walked guests, empty rooms, cost at 3:1, calibration gap). It gives rules to go to A, switch to the challenger or revert to the flat rate. The switch rule has no margin (\"if its realised cost over the pilot is lower\"), which is minor."
+      },
+      {
+        "issue_id": "R1-8",
+        "claimed_fixed": true,
+        "verdict": "partially_resolved",
+        "evidence": "The unit is renamed 'empty-room equivalents' and defined, and the newsvendor rule is explained in a sentence. The cost is given as a share of booking-nights (14.9% vs 8.5%), not of total room-nights available. The long helper code (count_distribution, widen, nightly_distributions) is still inline and was not moved or collapsed."
+      }
+    ],
+    "new_problems": [
+      "5.3 option D says the model \"halves the flat rate's cost\". The measured saving is 42\u201344%, so this overstates it.",
+      "The claim that the chosen model loses to logistic regression on test nights because \"the flexible trees extrapolate to them less well\" is asserted, not tested. The bootstrap shows logistic cheaper in 99.9% of resamples at 4:1 (the chosen model is cheaper in only 0.1%). Keeping boosting rests only on the validation-night comparison, a weaker basis than the text implies.",
+      "The 5.2 test-set discipline row asserts that later changes (early stopping, block-aware folds, dropping previous cancellations) came from critique, not from test results. The text gives no evidence for this, and the final model was changed (Platt scaling, make_final), which moves all the test numbers.",
+      "The criterion 3 'pass' is judged against the flat rate only, yet the section shows logistic regression is clearly cheaper. This is acknowledged but not reflected in the scorecard.",
+      "Cost shares are given per booking-night, but the cost mixes walked guests weighted by the ratio, so '14.9% of booking-nights' is a loose phrasing."
+    ],
+    "summary": "Seven of eight issues are resolved with evidence in the new text. R1-8 is partial: the unit is renamed, the share is given and the newsvendor rule is explained, but the helper code is still inline and the scale is booking-nights, not room-nights available. New problems: the 'halves the cost' overstatement, the untested explanation for the logistic reversal, and an unverifiable claim about test-set discipline."
+  }
+}

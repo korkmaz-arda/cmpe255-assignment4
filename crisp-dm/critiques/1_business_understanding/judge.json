@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "timestamp": "2026-11-25 09:44 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "0a16d8d9-90e3-4fe7-9fdb-7e266d1e31f0",
+    "duration_ms": 20339,
+    "cost_usd": 0.149116,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd",
+    "blind_mapping": {
+      "A": "first version (round 1)",
+      "B": "final version (r4_input.md)"
+    }
+  },
+  "output": {
+    "preferred": "B",
+    "scores": {
+      "A": {
+        "coverage": 7,
+        "soundness": 6,
+        "evidence": 6,
+        "alignment": 7,
+        "clarity": 9
+      },
+      "B": {
+        "coverage": 9,
+        "soundness": 8,
+        "evidence": 9,
+        "alignment": 9,
+        "clarity": 7
+      }
+    },
+    "key_differences": [
+      "B splits on booking date and excludes bookings that straddle a cutoff. A splits on arrival date, so training can include bookings whose outcome was still unknown at the cutoff.",
+      "B fixes numeric, pre-registered success thresholds: an AUC margin of 0.05, calibration within 5 points per group, and cost resampling by whole arrival weeks. A says only 'clearly above' and 'close to the diagonal'.",
+      "B sets out a per-night cost model using the newsvendor rule, with a check that its predicted ranges are well calibrated. A states the cost trade-off without saying how cost will be computed.",
+      "B separates association from cause, proposes A/B tests for retention actions, and flags deposit_type and adr as possibly holding a booking's final state rather than its state when booked.",
+      "B's plan adds effort estimates, gates and loop-back points, and it names the truncation bias at the edges of the data. A's plan is a bare table.",
+      "A is more concise and easier for non-specialists. B's quantile and resampling passages are dense."
+    ],
+    "rationale": "Both versions cover every required task, but B is substantially more rigorous. Its booking-date split, pre-registered numeric targets and explicit per-night cost procedure fix weaknesses in A that could change conclusions. B is also more honest about limitations: it separates association from cause and flags possible leakage and truncation bias. A reads more cleanly, but its success criteria are vague and its plan is thin. B's extra length is mostly substance, although some passages are hard going for a lay reader."
+  }
+}

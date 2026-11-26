@@ -1,0 +1,3 @@
+Date,Location,MinTemp,MaxTemp,Rainfall,Evaporation,Sunshine,WindGustDir,WindGustSpeed,WindDir9am,WindDir3pm,WindSpeed9am,WindSpeed3pm,Humidity9am,Humidity3pm,Pressure9am,Pressure3pm,Cloud9am,Cloud3pm,Temp9am,Temp3pm,RainToday
+2017-06-25,NewStation,8.6,14.3,0.0,2.8,3.8,NW,35.0,N,NNW,13.0,17.0,67.0,56.0,1017.4,1015.0,7.0,7.0,9.3,13.4,No
+2017-06-25,Darwin,19.3,,0.0,5.0,,,,E,NNW,13.0,17.0,,45.0,,1010.7,,1.0,24.6,29.0,No

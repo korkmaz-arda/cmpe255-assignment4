@@ -1,0 +1,336 @@
+## 2. Explore
+
+*SAS EM nodes: StatExplore, Graph Explore, MultiPlot, Variable Clustering, Variable Selection*
+
+Exploration uses the **training partition only**, so nothing about the validation or test years shapes the choices that follow.
+
+### 2.1 Univariate analysis
+
+**Expected output:** distributions and summary statistics of the inputs.
+
+```python
+NUM_RAW = ["MinTemp", "MaxTemp", "Rainfall", "Evaporation", "Sunshine", "WindGustSpeed", "WindSpeed9am", "WindSpeed3pm",
+           "Humidity9am", "Humidity3pm", "Pressure9am", "Pressure3pm", "Cloud9am", "Cloud3pm", "Temp9am", "Temp3pm"]
+stats = train[NUM_RAW].describe(percentiles=[0.01, 0.5, 0.99]).T
+stats["skew"] = train[NUM_RAW].skew()
+stats["missing %"] = 100 * train[NUM_RAW].isna().mean()
+display(stats[["count", "mean", "std", "min", "1%", "50%", "99%", "max", "skew", "missing %"]].round(1))
+
+fig, axes = plt.subplots(4, 4, figsize=(14, 10))
+for ax, col in zip(axes.ravel(), NUM_RAW):
+    train[col].plot(kind="hist", bins=40, ax=ax, title=col)
+    ax.set_ylabel("")
+plt.tight_layout(); plt.show()
+```
+
+Output:
+```text
+                 count    mean   std    min      1%     50%     99%     max  skew  missing %
+MinTemp        98554.0    12.0   6.3   -8.5    -1.9    11.8    25.5    33.9   0.0        0.4
+MaxTemp        98790.0    23.0   7.0   -4.1     9.2    22.4    40.0    48.1   0.2        0.2
+Rainfall       97988.0     2.4   8.5    0.0     0.0     0.0    37.8   371.0  10.0        1.0
+Evaporation    61878.0     5.3   4.0    0.0     0.2     4.6    17.4    82.4   3.1       37.5
+Sunshine       58292.0     7.6   3.8    0.0     0.0     8.4    13.4    14.3  -0.5       41.1
+WindGustSpeed  92086.0    40.2  13.7    6.0    15.0    39.0    81.0   135.0   0.9        7.0
+WindSpeed9am   97855.0    14.1   9.0    0.0     0.0    13.0    41.0    87.0   0.8        1.1
+WindSpeed3pm   97848.0    18.8   8.9    0.0     2.0    19.0    43.0    87.0   0.6        1.2
+Humidity9am    97723.0    68.7  19.0    0.0    17.0    70.0   100.0   100.0  -0.5        1.3
+Humidity3pm    97802.0    51.5  20.7    0.0     8.0    52.0    97.0   100.0   0.0        1.2
+Pressure9am    89643.0  1017.5   7.1  980.5  1000.1  1017.5  1033.7  1041.0  -0.1        9.4
+Pressure3pm    89679.0  1015.1   7.0  979.0   998.3  1015.1  1031.4  1039.6  -0.1        9.4
+Cloud9am       63224.0     4.3   2.9    0.0     0.0     5.0     8.0     9.0  -0.2       36.1
+Cloud3pm       62222.0     4.4   2.7    0.0     0.0     5.0     8.0     9.0  -0.2       37.1
+Temp9am        98205.0    16.8   6.4   -5.9     2.7    16.5    30.9    40.2   0.1        0.8
+Temp3pm        98325.0    21.5   6.8   -5.1     7.9    20.9    38.4    46.1   0.3        0.7
+```
+
+Output:
+```text
+<Figure size 1400x1000 with 16 Axes>
+```
+
+```python
+# Wind directions: how often each compass point occurs (training partition)
+pd.DataFrame({c: train[c].value_counts(normalize=True).mul(100).round(1) for c in ["WindGustDir", "WindDir9am", "WindDir3pm"]}).T
+```
+
+Output:
+```text
+               E  ENE  ESE    N   NE  NNE  NNW   NW    S   SE  SSE  SSW   SW    W  WNW  WSW
+WindGustDir  6.7  6.0  5.4  7.0  5.3  4.9  4.9  6.0  6.8  6.9  6.7  6.3  6.7  7.3  6.2  6.7
+WindDir9am   6.7  5.9  5.6  8.9  5.7  6.0  6.0  6.5  6.5  6.9  6.6  5.5  6.2  6.4  5.4  5.2
+WindDir3pm   6.1  5.5  5.9  6.3  6.0  4.7  5.5  6.2  6.9  7.9  6.6  5.6  6.6  7.1  6.3  6.8
+```
+
+**Univariate summary.**
+
+- **Rainfall is extremely skewed.** Its skew is 10, most days are 0, and the maximum is 371 mm at Coffs Harbour. Evaporation is skewed too (skew 3.1). Both are transformed in 3.4.
+- **Temperatures, humidity and pressure are roughly symmetric**, with plausible ranges.
+- **Cloud** is measured in eighths of the sky (0–8). The value 9 means the sky was hidden, for example by fog.
+- **Four variables are missing very often:** Sunshine (41% of training days), Evaporation (38%) and the two Cloud readings (36–37%). 2.4 shows that this is mostly *structural*: whole stations never record them.
+- **Wind directions are spread fairly evenly** over the 16 compass points, so none is rare enough to need grouping.
+
+### 2.2 Rain rate by input, station and season
+
+**Expected output:** how the target varies with each input, with the station and with the season.
+
+```python
+def rate_by_band(col, bands=10):
+    b = pd.qcut(train[col], bands, duplicates="drop")
+    return (100 * train.groupby(b, observed=True)["y"].mean()).round(1)
+
+fig, axes = plt.subplots(2, 3, figsize=(15, 7))
+for ax, col in zip(axes.ravel(), ["Humidity3pm", "Sunshine", "Cloud3pm", "Pressure3pm", "WindGustSpeed", "Rainfall"]):
+    r = rate_by_band(col)
+    ax.plot(range(len(r)), r.values, marker="o")
+    ax.set_xticks(range(len(r))); ax.set_xticklabels([f"{i.mid:.0f}" for i in r.index], rotation=45)
+    ax.set(title=f"{col}: % rain tomorrow by band", ylabel="% rain tomorrow")
+plt.tight_layout(); plt.show()
+for col in ["Humidity3pm", "Sunshine", "Cloud3pm", "Pressure3pm"]:
+    r = rate_by_band(col)
+    print(f"{col}: lowest band {r.iloc[0]}% -> highest band {r.iloc[-1]}%")
+print("RainToday:", (100 * train.groupby("RainToday")["y"].mean()).round(1).to_dict())
+```
+
+Output:
+```text
+[Figure output: the image itself is not shown to the reviewer]
+<Figure size 1500x700 with 6 Axes>
+```
+
+Output:
+```text
+Humidity3pm: lowest band 3.7% -> highest band 75.7%
+Sunshine: lowest band 60.7% -> highest band 1.8%
+Cloud3pm: lowest band 3.8% -> highest band 0.0%
+Pressure3pm: lowest band 46.1% -> highest band 12.4%
+RainToday: {'No': 15.1, 'Yes': 46.8}
+```
+
+```python
+by_station = (100 * train.groupby("Location")["y"].mean()).sort_values()
+by_month = (100 * train.groupby(train["Date"].dt.month)["y"].mean()).round(1)
+print(f"Rain-tomorrow rate by station: {by_station.min():.1f}% ({by_station.idxmin()}) to {by_station.max():.1f}% ({by_station.idxmax()})")
+print("Driest 5:", by_station.head(5).round(1).to_dict())
+print("Wettest 5:", by_station.tail(5).round(1).to_dict())
+print("By month:", by_month.to_dict())
+# Season differs by climate: compare two stations with opposite rain seasons
+pair = (100 * train[train["Location"].isin(["Darwin", "Perth"])].groupby(["Location", train["Date"].dt.month])["y"].mean()).round(0).unstack()
+pair
+```
+
+Output:
+```text
+Rain-tomorrow rate by station: 7.0% (Woomera) to 36.6% (Portland)
+Driest 5: {'Woomera': 7.0, 'Uluru': 7.2, 'AliceSprings': 8.3, 'Mildura': 11.3, 'Cobar': 12.2}
+Wettest 5: {'MountGambier': 30.9, 'Cairns': 31.0, 'Dartmoor': 32.3, 'Walpole': 33.1, 'Portland': 36.6}
+By month: {1: 17.2, 2: 22.9, 3: 21.1, 4: 21.6, 5: 23.0, 6: 27.3, 7: 26.1, 8: 25.2, 9: 21.9, 10: 19.7, 11: 22.6, 12: 21.5}
+```
+
+Output:
+```text
+Date        1     2     3     4     5     6     7     8     9     10    11    12
+Location                                                                        
+Darwin    67.0  60.0  51.0  30.0   9.0   0.0   0.0   0.0   7.0  20.0  36.0  55.0
+Perth      5.0   2.0   4.0  11.0  25.0  34.0  46.0  34.0  37.0  12.0  15.0   5.0
+```
+
+**What goes with rain tomorrow** (training years only):
+
+- **Afternoon humidity is the strongest single sign.** The rain rate rises from 3.7% in the driest tenth of afternoons to 75.7% in the most humid.
+- **Sunshine and cloud work the other way.** 60.7% of the least sunny days are followed by rain, against 1.8% of the sunniest. Clear 3 pm skies (low cloud) are followed by rain only 3.8% of the time.
+- **Low pressure goes with rain.** The rate is 46.1% in the lowest pressure band and 12.4% in the highest.
+- **Persistence is real but weak.** Rain follows 46.8% of rainy days and 15.1% of dry ones.
+- **Stations differ a lot.** The rate runs from 7% at Woomera (desert) to 37% at Portland (south coast).
+- **Season depends on the climate.** Darwin is wet in summer (67% in January, 0% in June to August) and Perth in winter (46% in July). A national month effect would average the two away. That is why the season input is used together with the station (3.5, 4.5).
+
+### 2.3 Multivariate analysis
+
+**Expected output:** correlations and redundant variables.
+
+```python
+corr = train[NUM_RAW].corr()
+plt.figure(figsize=(9, 7)); sns.heatmap(corr, cmap="RdBu_r", center=0, vmin=-1, vmax=1); plt.title("Correlations (training)"); plt.show()
+pairs = corr.where(np.triu(np.ones(corr.shape, dtype=bool), 1)).stack()
+print("Pairs with |r| >= 0.7:")
+print(pairs[pairs.abs() >= 0.7].sort_values(key=abs, ascending=False).round(2).to_string())
+
+# Variable clustering (in the spirit of SAS's Variable Clustering node): group inputs whose absolute correlation is high.
+from scipy.cluster.hierarchy import linkage, fcluster
+from scipy.spatial.distance import squareform
+dist = 1 - corr.abs()
+clusters = fcluster(linkage(squareform(dist.values, checks=False), "average"), t=0.3, criterion="distance")
+groups = pd.Series(corr.index, index=clusters).groupby(level=0).apply(list)
+print("\nVariable clusters (average |r| above about 0.7 within a cluster):")
+for g in groups:
+    print(" ", ", ".join(g))
+```
+
+Output:
+```text
+[Figure output: the image itself is not shown to the reviewer]
+<Figure size 900x700 with 2 Axes>
+```
+
+Output:
+```text
+Pairs with |r| >= 0.7:
+MaxTemp      Temp3pm        0.98
+Pressure9am  Pressure3pm    0.96
+MinTemp      Temp9am        0.90
+MaxTemp      Temp9am        0.88
+Temp9am      Temp3pm        0.86
+MinTemp      MaxTemp        0.73
+Sunshine     Cloud3pm      -0.70
+MinTemp      Temp3pm        0.70
+
+Variable clusters (average |r| above about 0.7 within a cluster):
+  WindGustSpeed
+  WindSpeed3pm
+  WindSpeed9am
+  Humidity9am
+  Humidity3pm
+  Sunshine, Cloud3pm
+  Cloud9am
+  Pressure9am, Pressure3pm
+  MinTemp, MaxTemp, Temp9am, Temp3pm
+  Evaporation
+  Rainfall
+```
+
+**Redundant inputs.** Eight pairs are correlated at |r| ≥ 0.7. All four temperatures move together (0.70–0.98), the two pressures are almost the same (0.96), and Sunshine and 3 pm cloud mirror each other (−0.70). The variable clusters, in the spirit of SAS's Variable Clustering node, confirm this.
+
+They are **kept**, but their *differences* are added as derived inputs in 3.5: pressure change, humidity change, temperature range. A difference measures how the day is developing, which a single reading doesn't. Logistic regression handles the overlap through regularisation, and trees by choosing one input from each cluster.
+
+### 2.4 Missing data and outliers
+
+**Expected output:** missing-data patterns by station and variable, and outliers.
+
+```python
+miss_station = train.groupby("Location")[NUM_RAW + ["WindGustDir", "WindDir9am", "WindDir3pm"]].apply(lambda g: g.isna().mean())
+never = (miss_station >= 0.99).sum().sort_values(ascending=False)
+plt.figure(figsize=(12, 9)); sns.heatmap(miss_station, cmap="Reds", cbar_kws={"label": "share missing"})
+plt.title("Share of days missing, by station and variable (training)"); plt.show()
+summary_missing = pd.DataFrame({"missing % overall": (100 * train[never.index].isna().mean()).round(1),
+                                "stations that never record it": never})
+display(summary_missing[summary_missing["missing % overall"] > 0])
+print("Missing because the station never records it, as a share of all missing values:")
+print((100 * (miss_station >= 0.99).mul(train.groupby("Location").size(), axis=0).sum()
+       / train[never.index].isna().sum()).round(0).loc[["Sunshine", "Evaporation", "Cloud3pm", "Pressure9am"]].to_dict())
+```
+
+Output:
+```text
+[Figure output: the image itself is not shown to the reviewer]
+<Figure size 1200x900 with 2 Axes>
+```
+
+Output:
+```text
+               missing % overall  stations that never record it
+Sunshine                    41.1                             19
+Evaporation                 37.5                             16
+Cloud9am                    36.1                             12
+Cloud3pm                    37.1                             12
+Pressure9am                  9.4                              4
+Pressure3pm                  9.4                              4
+WindGustSpeed                7.0                              2
+WindGustDir                  7.0                              2
+MinTemp                      0.4                              0
+WindDir9am                   7.4                              0
+Temp3pm                      0.7                              0
+Temp9am                      0.8                              0
+Humidity3pm                  1.2                              0
+MaxTemp                      0.2                              0
+Humidity9am                  1.3                              0
+WindSpeed3pm                 1.2                              0
+WindSpeed9am                 1.1                              0
+Rainfall                     1.0                              0
+WindDir3pm                   2.1                              0
+```
+
+Output:
+```text
+Missing because the station never records it, as a share of all missing values:
+{'Sunshine': 86.0, 'Evaporation': 81.0, 'Cloud3pm': 63.0, 'Pressure9am': 88.0}
+```
+
+```python
+# Outliers: the most extreme values, and whether they are physically possible.
+for col, limit in [("Rainfall", 150), ("Evaporation", 50), ("WindGustSpeed", 120), ("WindSpeed9am", 80)]:
+    big = train[train[col] > limit]
+    print(f"{col} > {limit}: {len(big)} days; max {train[col].max()} at {train.loc[train[col].idxmax(), 'Location']} "
+          f"on {train.loc[train[col].idxmax(), 'Date'].date()}")
+print(f"Pressure range: {train['Pressure9am'].min()} to {train['Pressure9am'].max()} hPa; "
+      f"Humidity range: {train['Humidity3pm'].min()} to {train['Humidity3pm'].max()} %")
+```
+
+Output:
+```text
+Rainfall > 150: 30 days; max 371.0 at CoffsHarbour on 2009-11-07
+Evaporation > 50: 30 days; max 82.4 at Woomera on 2013-01-07
+WindGustSpeed > 120: 7 days; max 135.0 at Townsville on 2011-02-03
+WindSpeed9am > 80: 2 days; max 87.0 at Wollongong on 2010-09-05
+Pressure range: 980.5 to 1041.0 hPa; Humidity range: 0.0 to 100.0 %
+```
+
+**Missing data is mostly structural.** 19 stations never record Sunshine, 16 never record Evaporation, 12 never record Cloud, 4 never record Pressure and 2 never record wind gusts. Those stations account for 86% of all missing Sunshine values, 81% of Evaporation, 63% of Cloud3pm and 88% of Pressure. Filling them with a national average would invent readings that never existed, so 3.1 and 3.2 treat them differently from the occasional missing day.
+
+**Outliers are real weather, not errors.**
+
+- 30 days have more than 150 mm of rain; the maximum is 371 mm at Coffs Harbour (2009).
+- Evaporation of 82 mm at Woomera is a desert heatwave.
+- Gusts of up to 135 km/h are tropical storms at Townsville.
+- Pressure (980–1041 hPa) and humidity (0–100%) are inside physical limits.
+
+So nothing is deleted or capped. Rainfall and evaporation are log-transformed (3.4), which tames the extremes, and the boosting model is insensitive to them.
+
+### 2.5 Variable screening
+
+**Expected output:** a shortlist of candidate inputs, with reasons.
+
+```python
+from sklearn.metrics import roc_auc_score, brier_score_loss
+
+def single_auc(x, y):
+    """AUC of one input on its own; numbers in 10 bands, each band replaced by its rain rate (training only)."""
+    x = pd.qcut(x, 10, duplicates="drop").astype(str) if x.dtype != object and x.nunique() > 10 else x.astype(str)
+    return roc_auc_score(y, x.map(y.groupby(x).mean()))
+
+screen = pd.Series({c: single_auc(train[c], train["y"]) for c in NUM_RAW + ["RainToday", "WindGustDir", "WindDir9am", "WindDir3pm", "Location"]})
+screen.sort_values(ascending=False).round(3).rename("AUC on its own (training)").to_frame()
+```
+
+Output:
+```text
+               AUC on its own (training)
+Humidity3pm                        0.796
+Sunshine                           0.718
+Cloud3pm                           0.709
+Rainfall                           0.692
+Humidity9am                        0.687
+Cloud9am                           0.674
+RainToday                          0.663
+Pressure9am                        0.652
+WindGustSpeed                      0.642
+Pressure3pm                        0.638
+Temp3pm                            0.636
+MaxTemp                            0.613
+Location                           0.606
+WindDir9am                         0.586
+Evaporation                        0.571
+WindGustDir                        0.571
+WindDir3pm                         0.564
+MinTemp                            0.561
+WindSpeed9am                       0.557
+WindSpeed3pm                       0.552
+Temp9am                            0.536
+```
+
+**Variable screening.** Each input is scored on its own with the same measure: the AUC of its rain rate by band (0.5 = no signal, 1 = perfect), on training data only.
+
+- **Strongest:** afternoon humidity (0.80), then sunshine (0.72), cloud (0.67–0.71), today's rainfall (0.69) and morning humidity (0.69).
+- **Middle:** pressure and gust speed (0.64–0.65), and the station itself (0.61).
+- **Weakest:** morning temperature (0.54) and the 9 am wind speed (0.56) carry little on their own.
+
+**Shortlist decision: keep every input.** Even the weakest score is clearly above 0.5, so none is pure noise. Several weak inputs matter in combination, such as wind direction at a given station: a north-westerly brings rain in Perth but not in Sydney. And the weak ones gain from the derived differences in 3.5. Model-based selection happens through regularisation (logistic regression) and split choice (trees) in step 4. That matches SAS's practice of letting the Regression and Tree nodes select among the inputs that the Variable Selection node passes.

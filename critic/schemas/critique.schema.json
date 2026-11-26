@@ -1,0 +1,153 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "checklist",
+    "scores",
+    "issues",
+    "top_revisions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "2-4 plain sentences: overall verdict on this part."
+    },
+    "checklist": {
+      "type": "array",
+      "description": "One entry per required item in the methodology checklist, in the given order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Done",
+              "Weak",
+              "Missing"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Where it is covered, or what is missing."
+          }
+        }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage",
+        "soundness",
+        "evidence",
+        "alignment",
+        "clarity"
+      ],
+      "properties": {
+        "coverage": {
+          "$ref": "#/$defs/score"
+        },
+        "soundness": {
+          "$ref": "#/$defs/score"
+        },
+        "evidence": {
+          "$ref": "#/$defs/score"
+        },
+        "alignment": {
+          "$ref": "#/$defs/score"
+        },
+        "clarity": {
+          "$ref": "#/$defs/score"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "dimension",
+          "severity",
+          "location",
+          "problem",
+          "fix"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Use the issue-id prefix given in the request, numbered 1, 2, 3..."
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "coverage",
+              "soundness",
+              "evidence",
+              "alignment",
+              "clarity"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocking",
+              "major",
+              "minor"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Exact quote or cell/heading reference."
+          },
+          "problem": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string",
+            "description": "Concrete change to make."
+          }
+        }
+      }
+    },
+    "top_revisions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string"
+      },
+      "description": "The most important revisions, highest impact first."
+    }
+  },
+  "$defs": {
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "score",
+        "justification"
+      ],
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "justification": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

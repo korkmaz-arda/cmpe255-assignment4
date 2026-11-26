@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 09:17 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "ca57e34c-123a-415f-b673-dd6d7c443b63",
+    "duration_ms": 18415,
+    "cost_usd": 0.18642,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd",
+    "blind_mapping": {
+      "A": "final version (r4_input.md)",
+      "B": "first version (round 1)"
+    }
+  },
+  "output": {
+    "preferred": "A",
+    "scores": {
+      "A": {
+        "coverage": 9,
+        "soundness": 9,
+        "evidence": 9,
+        "alignment": 9,
+        "clarity": 7
+      },
+      "B": {
+        "coverage": 6,
+        "soundness": 5,
+        "evidence": 6,
+        "alignment": 6,
+        "clarity": 8
+      }
+    },
+    "key_differences": [
+      "A removes multi-day totals and sets cloud code 9 to missing. B keeps cloud as '0\u20139 eighths', so 'sky obscured' is treated as an amount.",
+      "A drops a reference station and the 9 am parent of each difference for the linear models. B one-hot encodes all 49 stations with an intercept and keeps both parents of each difference, creating exact redundancy.",
+      "A uses one flag per instrument (11), with calm and missing wind told apart. B uses 27 flags, one per column, with no calm handling.",
+      "A applies a stated skew rule to every candidate input and adds an 'unusual pressure change' feature for the U-shape. B transforms only two columns and states the 'front has passed' explanation as fact.",
+      "A's change log and role table are complete. B's change log is thin and says nothing was dropped.",
+      "B is shorter and easier for a non-specialist. A is denser."
+    ],
+    "rationale": "A covers every required task with correct, careful choices: it removes multi-day totals and invalid cloud codes, avoids exact redundancy in the linear models, encodes calm wind properly and keeps a full change log. It also states its limits and hypotheses honestly. B is cleaner to read but has technical gaps: it keeps cloud code 9 as an amount, leaves exactly redundant columns in the linear models and has a thinner change log. Some of its claims and decisions are asserted rather than argued. A's extra density costs a little clarity, but its rigour and insight outweigh that."
+  }
+}

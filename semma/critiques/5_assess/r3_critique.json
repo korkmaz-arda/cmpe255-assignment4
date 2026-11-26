@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 08:39 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "c219a35b-03ba-4f77-816b-c0fb6397b262",
+    "duration_ms": 68402,
+    "cost_usd": 0.31683819999999996,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd"
+  },
+  "output": {
+    "summary": "This round fixes the biggest problem from round 2. The 9 am morning model is now the deployed model and is compared with persistence on the test period, with cutoffs set on validation. That makes the result an honest forecast, and the glossary and station wording are better too. But the switch was only half carried through. Lift, calibration and station analysis (5.2, 5.3) still describe the full model, the word \"champion\" now means two different models, and the 0.33 default was picked after seeing the KS cutoff drift on the test data. Several numbers don't match the outputs (23 vs 21 stations, 46% vs 44.8%, \"widest, about 0.09\"), the tie-break is still missing and the test tables are still shown twice.",
+    "checklist": [
+      {
+        "item_id": "AS1",
+        "status": "Done",
+        "evidence": "5.1: ROC figure and a validation table with AUC, Gini, KS, Brier, misclassification at 0.5 and at each model's own KS cutoff, plus days flagged, for all models, both baselines and the morning model. The boosting-vs-network gap has a range."
+      },
+      {
+        "item_id": "AS2",
+        "status": "Weak",
+        "evidence": "The decile table and cumulative lift/captured-response charts in 5.2 are for the full model (val_pred[CHAMPION]), not the deployed morning model. The deployed model gets only one printed line on the test period ('top 10% ... 3.20x; top 30% capture 68%'), with no decile table or chart."
+      },
+      {
+        "item_id": "AS3",
+        "status": "Weak",
+        "evidence": "The calibration curve and the station table in 5.3 are both for the full model. The deployed model gets only a test-period mean and its largest group gap. There is no curve and no station metrics. The station-bias check in 5.4 also uses p_test (the full model)."
+      },
+      {
+        "item_id": "AS4",
+        "status": "Done",
+        "evidence": "5.4: refit on 2008\u20132015, test period used once, deployed and full models compared with persistence, climatology and always-dry. Cutoff table at the KS cutoff, the volume-matched cutoff and 0.50. Yearly AUC shown. The reasoning behind the cutoff choice is weak (see R3-2)."
+      },
+      {
+        "item_id": "AS5",
+        "status": "Done",
+        "evidence": "5.5 lists ten specific limitations: input timing, single-station inputs, one validation year, station biases, multi-day totals, filled values, cutoff as a value judgement, rain definition, data end date and correlated days."
+      }
+    ],
+    "scores": {
+      "coverage": {
+        "score": 7,
+        "justification": "All five outputs are present. But since the morning model became the deployed model, AS2 (lift) and AS3 (calibration, stations) are developed only for the reference full model. The deployed model gets one-line summaries."
+      },
+      "soundness": {
+        "score": 6,
+        "justification": "Refit, single use of the test period, validation-set cutoffs and week-block ranges are correct. However, the deployed default (0.33) was chosen because of drift seen on the test period. The station-bias finding comes from the full model but is presented as a property of the deployed system. Two numbers contradict the outputs (23 vs 21 stations; 46% vs 44.8%)."
+      },
+      "evidence": {
+        "score": 6,
+        "justification": "Station descriptions and flag shares are now accurate, and the cross-period bias check is a good addition. Still missing: the boosting-vs-network tie-break, a range for the deployed model's lead over persistence, and evidence in this section for the El Ni\u00f1o claim. The 'widest ranges, about 0.09' claim is false against the table."
+      },
+      "alignment": {
+        "score": 7,
+        "justification": "Making the 9 am model the deployed one directly serves the goal of forecasting from today's observations, and the persistence comparison is useful. But most diagnostics still describe a model that won't be deployed. The 0.33 default is justified by matching persistence's volume, not by a user's costs."
+      },
+      "clarity": {
+        "score": 6,
+        "justification": "The glossary and early introduction of the morning model help. But 'champion' means the full model in 5.2\u20135.3 and the 5.4 code, while the deployed model is the morning model. The test tables still appear twice, and some cross-references point to the section itself or to a later one."
+      }
+    },
+    "issues": [
+      {
+        "id": "R3-1",
+        "dimension": "coverage",
+        "severity": "major",
+        "location": "5.2 `lift_val = decile_table(y_val, val_pred[CHAMPION])`; 5.3 `cal = pd.DataFrame({\"p\": val_pred[CHAMPION], ...})` and `v = valid.assign(p=val_pred[CHAMPION], ...)`",
+        "problem": "The deployed model is the morning model, but the decile table, lift and captured-response charts, calibration curve and station metrics are all for the full model. For the deployed model, AS2 and AS3 are reduced to two printed lines.",
+        "fix": "Run decile_table, the calibration curve and station_row on p_morning (validation) and p_test_morning (test). Show the full model only as a comparison line on the same charts."
+      },
+      {
+        "id": "R3-2",
+        "dimension": "soundness",
+        "severity": "major",
+        "location": "\"The rest shows that a KS cutoff tuned on one year needn't carry over, which is why the deployed default is the volume-matched 0.33\"",
+        "problem": "5.1 presents 0.165 as the deployed model's cutoff. The switch to 0.33 as the default comes after seeing the test-period drift. That is a choice informed by the test set, even though the 0.33 value itself was computed on validation. The resulting test numbers for the 'default' are no longer an untouched estimate.",
+        "fix": "Either name the default in 5.1, before the test period is used, with a reason (for example, matching persistence's warning volume or a stated cost ratio), or say plainly in 5.4 that the default was changed after seeing the test results and that its test figures are slightly optimistic."
+      },
+      {
+        "id": "R3-3",
+        "dimension": "soundness",
+        "severity": "major",
+        "location": "5.5: \"Station biases at four stations persist across years (5.4)\"; 5.4 code `tb = test.assign(p=p_test)`",
+        "problem": "The cross-year bias check uses the full model's validation and test predictions, but the limitation and the adjustment advice are framed as applying to the deployed system. The morning model's station biases are never computed.",
+        "fix": "Repeat the bias check with p_morning and p_test_morning, then report which stations stay biased for the deployed model. Otherwise, state that the four stations apply only to the full model."
+      },
+      {
+        "id": "R3-4",
+        "dimension": "soundness",
+        "severity": "minor",
+        "location": "5.3: \"23 stations are predicted more than 2 points too low in validation, and 2 too high.\"",
+        "problem": "The printed lists show 21 too low and 2 too high, 23 in total, which matches the 5.4 output.",
+        "fix": "Change to '21 too low and 2 too high (23 in all)'."
+      },
+      {
+        "id": "R3-5",
+        "dimension": "soundness",
+        "severity": "minor",
+        "location": "5.2: \"it flags 21% of days and catches 46% of rainy days\"",
+        "problem": "The output printed just above says 44.8%. This number is left over from an earlier run.",
+        "fix": "Change to 45% and recheck every other prose number in 5.2\u20135.3 against the current outputs."
+      },
+      {
+        "id": "R3-6",
+        "dimension": "evidence",
+        "severity": "minor",
+        "location": "5.3: \"such as Uluru (15) and Alice Springs (19), have the widest ranges, about 0.09 wide\"",
+        "problem": "Uluru's range is 0.931\u20131.000 (0.069 wide) and Alice Springs' is 0.087. Townsville (0.112), Cobar (0.107) and Brisbane (0.107) are wider, so 'widest' is false. Uluru's upper bound of 1.000 also suggests only 200 resamples hit the ceiling.",
+        "fix": "Give the actual widths. Name Townsville and Cobar as the widest, and say that few rainy days is one cause of wide ranges, not the only one. Consider raising n above 200."
+      },
+      {
+        "id": "R3-7",
+        "dimension": "evidence",
+        "severity": "major",
+        "location": "5.4 loop `for name, other in [(\"persistence\", pers_test), ...]: d = block_bootstrap(y_test, p_test, other, ...)`",
+        "problem": "Uncertainty ranges are computed only for the full model. The deployed model's headline result, its AUC lead over persistence on the test period (0.837 vs 0.639), has no range and is never stated as a single number.",
+        "fix": "Add block_bootstrap(y_test, p_test_morning, pers_test, blocks_test). Then add one line: 'Morning model minus persistence: AUC +0.198 (range ...)'. Make it the headline sentence of 5.4."
+      },
+      {
+        "id": "R3-8",
+        "dimension": "evidence",
+        "severity": "minor",
+        "location": "5.1: \"Boosting and the network are effectively tied on ranking. Boosting is ahead by +0.004 (0.000 to 0.008)\"",
+        "problem": "The tie-break claimed in the changes table is still missing. The printed range (+0.0001 to +0.0075) excludes zero, so the gap is 'practically negligible' rather than a statistical tie.",
+        "fix": "Say 'negligibly ahead (range excludes zero but under 0.01 AUC)' and state the tie-break, e.g. boosting is also ahead on KS and Brier, or is simpler to refit."
+      },
+      {
+        "id": "R3-9",
+        "dimension": "evidence",
+        "severity": "minor",
+        "location": "5.5: \"One validation year, with a strong El Ni\u00f1o and a dry spring.\"",
+        "problem": "This section still shows no source and no rain-rate comparison. The changes table points to 1.3, but the text gives no cross-reference.",
+        "fix": "Add '(BoM Annual Climate Statement 2015; spring rain rate vs other years in 1.3)' or print the comparison here."
+      },
+      {
+        "id": "R3-10",
+        "dimension": "evidence",
+        "severity": "minor",
+        "location": "\"At about persistence's volume (cutoff 0.33)\"",
+        "problem": "On the test period, 0.33 flags 25.9% of days against persistence's 22.1%, which is 17% more warnings. The model does have both a higher catch rate and a lower false-alarm rate, so it dominates persistence anyway, but 'about the same volume' overstates the match.",
+        "fix": "Say 'issuing somewhat more warnings (25.9% vs 22.1%), it still has a higher catch rate and a lower false-alarm rate, so it is better at any cost ratio'."
+      },
+      {
+        "id": "R3-11",
+        "dimension": "clarity",
+        "severity": "major",
+        "location": "Intro: \"5.4 then scores the champion on the test period\"; 5.2 \"(validation, champion)\"; 5.4 table \"champion (afternoon)\"",
+        "problem": "'Champion' means the full model in 5.2\u20135.3 and the 5.4 code, but the model actually deployed is the morning model. Readers can't easily tell which model a given result is about.",
+        "fix": "Use two fixed labels throughout, 'deployed (morning) model' and 'full model (reference)', and drop 'champion', or apply it only to the deployed model."
+      },
+      {
+        "id": "R3-12",
+        "dimension": "clarity",
+        "severity": "major",
+        "location": "5.4: `display(test_table.round(3))` and `display(cut.round(1))` followed by markdown tables with the same rows",
+        "problem": "Four of five test-score rows and four of six cutoff rows appear twice with identical numbers. Readers have to check one copy against the other. This was flagged in R2-10 and is still not fixed.",
+        "fix": "Hide the raw display() output (or drop the markdown copies), so that each number appears once."
+      },
+      {
+        "id": "R3-13",
+        "dimension": "clarity",
+        "severity": "minor",
+        "location": "\"does better still (5.4 table)\" inside 5.4; \"why 6.2 asks users to re-check it\"; no note on changed settings (leaves=127 trees=300, epochs=50)",
+        "problem": "One reference points to the section it sits in. Another points to a section that doesn't exist yet. Model settings changed between rounds, and nothing says so.",
+        "fix": "Point to the specific table ('the first test table above'), drop or soften the 6.2 reference, and add a one-line note that the notebook was rerun with the step-4 settings shown."
+      }
+    ],
+    "top_revisions": [
+      "Carry the switch to the morning model through 5.2\u20135.3. Give the deployed model a decile table, lift and captured-response charts, a calibration curve, station metrics and its own cross-year station-bias check.",
+      "Either fix the deployed cutoff in 5.1 before the test period is used, with a stated reason, or say that 0.33 was adopted after seeing the drift on the test period.",
+      "Add a block-bootstrap range for the morning model minus persistence on the test period, and make that the headline of 5.4.",
+      "Use consistent model labels instead of 'champion', and remove the duplicated test tables.",
+      "Fix the numbers that don't match the outputs: 21 (not 23) stations predicted too low, 45% (not 46%), the range widths and 'widest', and the boosting-vs-network tie-break."
+    ]
+  }
+}

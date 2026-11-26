@@ -1,0 +1,155 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 06:31 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "55d95bc0-da50-4ee9-9425-04a6c2d6a6ae",
+    "duration_ms": 94772,
+    "cost_usd": 0.8687042,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd"
+  },
+  "output": {
+    "summary": "This is an unusually complete and honest CRISP-DM notebook. All six phases are fully developed, the loop-backs are documented where they happened (dropping arrival week, dropping previous_cancellations, the scope change on deposits, switching to logistic regression after the test), and limitations are stated openly. The main technical weakness is the flat-rate baseline. It is fitted on a set that leaves out long-lead bookings, so it under-forecasts nightly cancellations by about 21 rooms, which probably inflates the headline 35\u201349% savings. Other problems: the reminder A/B test ignores block clustering, the executive summary leaves out the post-test caveat, and the summary and Phase 5 are too dense for Medium readers.",
+    "checklist": [
+      {
+        "item_id": "NB1",
+        "status": "Done",
+        "evidence": "All six phases are present, with every generic task and its named output (1.1\u20136.4). No stubs. The app, monitoring dry run and final report are all executed."
+      },
+      {
+        "item_id": "NB2",
+        "status": "Done",
+        "evidence": "The handoffs are explicit: the 2.4 column list feeds 3.1, the 3.1 skew feeds the 4.2 rolling validation, and the 4.4 long-lead weakness is re-checked in 5.1. The loop-backs are recorded: arrival week (4.4 \u2192 Phase 3), previous_cancellations (3.1 \u2192 2.4), the deposit scope change (3.3) and the post-test model switch (5.1, 5.2)."
+      },
+      {
+        "item_id": "NB3",
+        "status": "Weak",
+        "evidence": "The 'Result in brief' is short and at the top, but it uses AUC, 'gradient-boosted', 'logistic regression', 'stylised per-night cost model' and 'Streamlit' without explaining them. It also leaves out the failed calibration criterion and the fact that the logistic figures are optimistic because the model was picked after the test."
+      },
+      {
+        "item_id": "NB4",
+        "status": "Done",
+        "evidence": "Numbers agree across 5.1, the scorecard, 6.3 and the summary (0.79 vs 0.66; 45\u201349% vs 35\u201340%; 8\u201316 points at the resort). Small slips: 1.1/1.3 still say 'the moment a booking is made' after 3.3 changed this to end of day, and 6.2/6.3 mix up which model's early alarm fired in May."
+      },
+      {
+        "item_id": "NB5",
+        "status": "Done",
+        "evidence": "6.3 gives a decision tied to the objectives and a list of limitations (assumed costs, group dependence, two hotels, test exposure). One limitation is missing: the flat-rate baseline is biased low."
+      }
+    ],
+    "scores": {
+      "coverage": {
+        "score": 9,
+        "justification": "Every required task and output is present and developed in CRISP-DM's own terms, with loop-backs recorded. The executive summary is the only thin element."
+      },
+      "soundness": {
+        "score": 6,
+        "justification": "Leakage control, the block-aware splits, rolling validation and week-block bootstraps are excellent. But the flat-rate baseline is fitted on a population with few long-lead bookings, and it under-forecasts test nights by 21.5 rooms. That probably inflates the headline savings. The A/B power calculation also ignores block clustering."
+      },
+      "evidence": {
+        "score": 8,
+        "justification": "Claims are backed by outputs and the alternatives are weighed. Post-hoc steps are disclosed honestly in 5.1 and 5.2. The executive summary, though, states the 45\u201349% saving without the caveats that the body attaches to it."
+      },
+      "alignment": {
+        "score": 8,
+        "justification": "Everything traces to the overbooking decision. The insights are non-obvious: block releases make up 55% of cancellations, risk is flat beyond 30 days for ordinary bookings, and the more accurate model is not the cheaper one. The deposit-policy part of the brief is dropped, though, and the block insight is not turned into a policy recommendation."
+      },
+      "clarity": {
+        "score": 6,
+        "justification": "The prose is plain and most sections end with a takeaway. But the notebook is very long, Phase 5 is a dense run of tables and code, and the summary uses unexplained jargon. A Medium reader would struggle."
+      }
+    },
+    "issues": [
+      {
+        "id": "R1-1",
+        "dimension": "soundness",
+        "severity": "major",
+        "location": "5.1: 'hotel_rate = fit_all.groupby(\"hotel\")[TARGET].mean()' and the forecast table row 'flat rate ... average forecast minus actual (rooms) -21.5'",
+        "problem": "The flat rate is the per-booking cancellation rate of train + validation. By design (the departure rule in 3.1), that set leaves out the long-lead bookings that make up a large part of every test night (14,581 bookings, about 50% cancelled). So the baseline is biased low on nights by construction, not because a hotel would be. A hotel using a flat rate would take its historical share of cancelled booking-nights. Much of the 'better forecasts' share of the saving (54\u2013100%) may only be a level correction. The headline 35\u201349% is therefore probably overstated.",
+        "fix": "Add a fair flat baseline: the per-hotel share of cancelled booking-nights on recent completed nights (e.g. the Aug\u2013Dec 2016 validation nights, counting every booking on them). Report the savings against it in 5.1, the scorecard, the summary and 6.3. Add the bias of the current baseline to the limitations."
+      },
+      {
+        "id": "R1-2",
+        "dimension": "soundness",
+        "severity": "major",
+        "location": "5.1 reminder test: 'about 1,500 guests per arm ... can detect a drop of about 4 points (80% power, 5% significance)'",
+        "problem": "The power formula treats bookings as independent. But the top risk decile is likely to be dominated by blocks, and 91% of blocks share one outcome. If the test randomises bookings, copies of a block split across arms. If it randomises blocks, the effective sample is far smaller than 1,500. Either way the real minimum detectable effect is larger than 4.1 points.",
+        "fix": "Randomise by batch_id. Compute the design effect from the block sizes in the top decile, and restate the detectable drop and the success threshold in 5.3 and 6.2 to match."
+      },
+      {
+        "id": "R1-3",
+        "dimension": "alignment",
+        "severity": "major",
+        "location": "5.3: 'each day, the boosting model lists arrivals in the next 30 days whose risk is in the top 10%. A random half gets a reminder.'",
+        "problem": "2.4 found that 55% of cancellations are block releases (Non Refund or all-copies-cancelled), and the deposit partial dependence is 87% for Non Refund. The top decile is probably mostly tour-operator holds, where a guest reminder makes no sense. The notebook never checks who is in the reminder list. It also drops deposit policy, which the brief names, without turning the block insight into an action.",
+        "fix": "Report what share of the top-decile list is blocks, Non Refund or Groups. Limit guest reminders to individual bookings, and propose a separate, testable action for blocks, e.g. earlier release deadlines or attrition terms for high-risk agents. That would also answer the brief's deposit/policy goal through objective 3."
+      },
+      {
+        "id": "R1-4",
+        "dimension": "evidence",
+        "severity": "major",
+        "location": "Result in brief: 'a simpler logistic regression is cheaper. In a stylised per-night cost model it cuts the cost of empty rooms and walked guests by 45\u201349%'",
+        "problem": "The summary presents the 45\u201349% as a plain result. 5.1 and 5.2 say this model was re-selected after seeing the test, that its figures are optimistic, and that the costs are an upper bound. The summary also leaves out that both models failed the calibration criterion.",
+        "fix": "Add one sentence: 'Logistic regression was picked after seeing the test results, so this figure is optimistic. Both models' probabilities run too low for resort bookings made more than 30 days ahead, which is why the result is a pilot, not a rollout.'"
+      },
+      {
+        "id": "R1-5",
+        "dimension": "clarity",
+        "severity": "major",
+        "location": "Result in brief: 'a gradient-boosted model ranks bookings by cancellation risk with an AUC of 0.79 ... A small Streamlit app serves both (6.1).'",
+        "problem": "The one section written for non-specialists uses AUC, gradient boosting, logistic regression, 'stylised per-night cost model' and Streamlit without explaining them.",
+        "fix": "Rewrite in plain words, e.g. 'the model puts a randomly chosen cancelled booking above a randomly chosen kept one 79% of the time (lead time alone: 66%)'. Call the models 'a complex tree-based model' and 'a simpler scoring formula', and describe the cost model in one clause."
+      },
+      {
+        "id": "R1-6",
+        "dimension": "clarity",
+        "severity": "major",
+        "location": "Phase 5.1 as a whole (about 15 consecutive code/table cells, from 'Final fit' to the scorecard)",
+        "problem": "The evaluation runs through a long sequence of tables: coverage factors, cost, bootstrap, sensitivity, forecast decomposition, validation costs, band tables, ablation and partial dependence. Several of these have no one-line takeaway right after them, e.g. the validation-night cost table and the sensitivity table. Medium readers will get lost, and the main verdicts are spread out.",
+        "fix": "Open 5.1 with the scorecard, then give each criterion its own subsection with the key table and a one-line takeaway. Move diagnostics (sensitivity, decomposition, ablation detail, the first grid) to an appendix."
+      },
+      {
+        "id": "R1-7",
+        "dimension": "soundness",
+        "severity": "minor",
+        "location": "5.1: 'In plain terms, nightly cancellations swing about 1.7 to 2 times (\u221a3 to \u221a4) as much as independent bookings would.'",
+        "problem": "The \u00d73 and \u00d74 factors are applied on top of the blocks-cancel-together distribution, not on top of independent bookings. Relative to independence, the spread is larger: about \u00d76 is needed to reach 80% coverage under independence.",
+        "fix": "Say 'as much as a model in which only identical blocks cancel together would', or quote the factor relative to independence."
+      },
+      {
+        "id": "R1-8",
+        "dimension": "clarity",
+        "severity": "minor",
+        "location": "6.3: 'The early indicator and the nightly ranges pointed the same way from May and July'; 6.2: 'about 2.5 months before the calibration alarm'",
+        "problem": "The May early alarm belongs to boosting. For logistic regression, the model that sets overbooking, the resort's early alarm fires only in July. The gap from the start of May to the end of July is about 3 months, not 2.5.",
+        "fix": "State the result per model: for logistic, the early alarm and the nightly-range alarm both fired in July. Correct the lead time to about 3 months."
+      },
+      {
+        "id": "R1-9",
+        "dimension": "evidence",
+        "severity": "minor",
+        "location": "1.3: 'estimate the probability that it will be cancelled' 'at the moment it is made'; 1.1: 'A score can be produced the moment a booking is made'",
+        "problem": "3.3 changed scoring to the end of the booking day, but the objectives and criteria were not annotated. The 'usable at booking time' verdict in 5.1 rests on the revised definition.",
+        "fix": "Add a forward note in 1.1/1.3 pointing to the 3.3 scope change, or reword the criterion to 'by the end of the booking day'."
+      },
+      {
+        "id": "R1-10",
+        "dimension": "soundness",
+        "severity": "minor",
+        "location": "5.1: 'urllib.request.urlretrieve(f\"{REPO_RAW}/crisp-dm/cost_model.py\", \"cost_model.py\")'",
+        "problem": "The core cost logic and app/features.py are fetched from the unpinned main branch and not shown in the notebook. Later commits could silently change the results, which weakens R4 (reproducibility).",
+        "fix": "Pin REPO_RAW to a commit hash. Print or summarise the key functions (overbooking_level, widen) in the notebook."
+      }
+    ],
+    "top_revisions": [
+      "Replace or supplement the flat-rate baseline with a fair one: the cancelled share of booking-nights on recent completed nights. Then restate the savings everywhere they appear.",
+      "Check who is in the top-risk reminder list. Randomise by block, recompute the A/B power with a design effect, and propose a separate, testable action for tour-operator blocks.",
+      "Rewrite the executive summary in plain language, and include the post-test re-selection caveat and the calibration failure.",
+      "Restructure 5.1 around the scorecard, with one takeaway per criterion, and move diagnostics to an appendix.",
+      "Fix the small consistency slips: the \u221a3\u2013\u221a4 wording, which model's early alarm fired, 'moment of booking' vs end of day, and pin the external code to a commit."
+    ]
+  }
+}

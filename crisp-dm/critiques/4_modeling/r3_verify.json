@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 05:31 UTC",
+    "model_requested": "sonnet",
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "f529eff1-c91f-4dbf-bfb9-c954002074b7",
+    "duration_ms": 37929,
+    "cost_usd": 0.19175040000000002,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd"
+  },
+  "output": {
+    "results": [
+      {
+        "issue_id": "R2-1",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "Grid is now trees in [25, 50, 100, 150, 300]. The text says \"The best settings sit inside the grid. With 25 trees every setting is worse (at most 0.742)\". grid_2 agrees: the best 25-tree row is 0.7418. The learning rate is still fixed at 0.05, but the optimum is now bracketed."
+      },
+      {
+        "issue_id": "R2-2",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "fold() gets a known_by argument. Mar\u2013Jul now has 18,110 check bookings, median lead 49 days and 32.2% over 90 days. A lead-band table (0-30, 31-90, 91+) gives AUC and predicted vs actual for both periods. The text states the Aug\u2013Dec limit (\"stays short-lead (4% over 90 days)\") and concludes \"the model under-predicts long-lead bookings\"."
+      },
+      {
+        "issue_id": "R2-3",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "The calibration cell runs every option on both periods and reports mean pred \u2212 actual and largest gap per period. The text says \"None fixes the long-lead shortfall. The March\u2013July level stays at least 1.6 points low under every option\". Phase 5 tracks it. The column is in cancellations per 300 bookings. The 9.7-point group is no longer relevant because Platt by block was not chosen."
+      },
+      {
+        "issue_id": "R2-4",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "The 4.2 rules now include a \"Calibration\" bullet: groups in total, then Brier, then largest gap. Applied over both periods. A Brier week-block bootstrap against the runner-up is added (Mar\u2013Jul \u22120.0078 to \u22120.0005; Aug\u2013Dec \u22120.0048 to +0.0001). The bootstrap's Aug\u2013Dec range includes zero and the text mentions only Mar\u2013Jul. The runner-up compared is Platt last-3-months, not Platt by block, which has the lowest Brier overall."
+      },
+      {
+        "issue_id": "R2-5",
+        "claimed_fixed": true,
+        "verdict": "partially_resolved",
+        "evidence": "Added the with/without-week bootstrap (+0.004 (\u22120.002 to 0.010); \u22120.000 (\u22120.005 to 0.003)) and the month \u00d7 year table (Jan\u2013Jun from 2016 only). But the headline \"Dropping the arrival week helps in both periods\" overstates the result. The Aug\u2013Dec AUC is unchanged and the Mar\u2013Jul gain has a range that includes zero. Mar\u2013Jul mean predicted actually moves 0.292 \u2192 0.289, slightly worse. The text says 'the model with the week is no better, by +0.004', but the table's gap is chosen (no week) minus with-week. The sign reads backwards."
+      },
+      {
+        "issue_id": "R2-6",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "Code comment and prose: \"This covers the luck of which weeks were checked, not the variation from refitting on other data.\""
+      },
+      {
+        "issue_id": "R2-7",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "A lead_curve output is added. The text says \"Predicted risk rises from 12% for same-day bookings to 31% at 30 days, then stays flat up to 180 days (33% at a year). So lead time matters mostly in the first month.\""
+      },
+      {
+        "issue_id": "R2-8",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "make_final reads CAL_OPTIONS[option or CAL_CHOICE]. The assert is gone and a NotImplementedError guards the time-ordered case. The description cell prints \"early stopping: False\"."
+      },
+      {
+        "issue_id": "R2-9",
+        "claimed_fixed": true,
+        "verdict": "partially_resolved",
+        "evidence": "AUC is glossed in 4.2. The 'cat__' prefixes are stripped. The column is now 'cancellations missed per 300 bookings'. Tables show Brier to 4 decimals. Block is still not glossed in this section: \"copies of the same block land in different folds\" appears with no definition, and the author only points to 3.3. Prose Brier values are 3 decimals (0.170, 0.174)."
+      }
+    ],
+    "new_problems": [
+      "Assessment table says raw scores have \"the best Brier score\". Platt by block is lower (0.1698 vs 0.1701). Raw is best only among the options tied on groups within.",
+      "The headline \"Dropping the arrival week helps in both periods\" contradicts the later \"no gain beyond the noise\" and the Mar\u2013Jul level, which gets slightly worse (0.292 \u2192 0.289).",
+      "The sign of the week bootstrap is confusingly described: the text says 'the model with the week is no better, by +0.004', but the gap is chosen minus with-week.",
+      "Aug\u2013Dec bootstrap chosen minus runner-up is \u22120.008 (\u22120.018 to \u22120.001), meaning the runner-up is significantly better there. The text says only that the settings 'trade places' and cannot be told apart.",
+      "The calibration decision rests on a 16-vs-16 tie with Platt (last 3 months). The Brier advantage is not significant in Aug\u2013Dec, and the text reports only the Mar\u2013Jul bootstrap.",
+      "The chosen model has a known 3.6-point shortfall, and the fix is deferred to Phase 5."
+    ],
+    "summary": "Most issues are fixed with real evidence (R2-1, 2, 3, 4, 6, 7, 8). R2-5 and R2-9 are partial: the week result is overstated with a sign confusion, and 'block' still has no gloss in this section. The revision adds a few overstatements: 'best Brier', 'helps in both periods', and the Aug\u2013Dec bootstrap results that are not discussed."
+  }
+}

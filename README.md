@@ -2,7 +2,7 @@
 
 This repository contains my work for CMPE 255 Assignment 4: three end-to-end data science projects, each following one data mining methodology from start to finish.
 
-> **Status:** work in progress. The structure, project plans, datasets, LLM critic workflow and starter Colab notebooks are in place. Analysis, deployment, articles and videos are being added.
+> **Status:** the three notebooks, their deployments and the LLM critique logs are complete. The Medium articles and YouTube videos are still to be added.
 
 ## Projects
 
@@ -24,14 +24,20 @@ Each project folder has:
 |---|---|---|---|
 | Colab notebook | [Notebook](crisp-dm/crisp_dm_hotel_bookings.ipynb) | [Notebook](semma/semma_rain_australia.ipynb) | [Notebook](kdd/kdd_spotify_tracks.ipynb) |
 | Open in Colab | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/crisp-dm/crisp_dm_hotel_bookings.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/semma/semma_rain_australia.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/kdd/kdd_spotify_tracks.ipynb) |
-| Final report | To be added | To be added | To be added |
-| Deployment | To be added | To be added | To be added |
+| Final report | Notebook section 6.3 | Notebook sections 5.4–5.5 | Notebook section 7.2 |
+| Deployment | [Streamlit app](crisp-dm/app/): score a booking, plan a night | [Scoring script](semma/scoring/) for each morning's observations | [Knowledge explorer](kdd/app/) (Streamlit) |
 | Medium article | [Link to be added] | [Link to be added] | [Link to be added] |
 | YouTube walkthrough | [Link to be added] | [Link to be added] | [Link to be added] |
 
+## Results in brief
+
+- **CRISP-DM, hotel cancellations:** a boosting model ranks bookings by cancellation risk (AUC 0.79). For overbooking, a logistic regression is cheaper: 31–36% below a fair flat cancellation rate in a stylised cost model. Both models miss on calibration for long-lead resort bookings, so the decision is a supervised pilot.
+- **SEMMA, rain tomorrow:** a model using only what is known by 9 am reaches AUC 0.83 on 2016–17, against 0.64 for "rain tomorrow if it rained today", and catches 64% of rainy days against 44%.
+- **KDD, Spotify genres:** genres separate on acoustic vs electric sound, energy and vocals; a data-driven genre map agrees only loosely with the human one; within a genre, sound barely predicts popularity.
+
 ## LLM critique workflow
 
-Every phase of every project is drafted, then reviewed by an LLM critic over several revision rounds. The critic is prompted as a world-renowned authority on the methodology. The prompt templates and the logging format are in [`critic/`](critic/). All LLM-generated code is reviewed and run by hand before it goes into a notebook.
+Every phase of every project is drafted, then reviewed by an LLM critic over several revision rounds, and finally the whole notebook is reviewed the same way. The critic is prompted as a world-renowned authority on the methodology. An independent verifier checks every claimed fix, and a blind judge compares the first and final versions. The driver, prompts, rubric and logging format are in [`critic/`](critic/). All LLM-generated code is reviewed and run by hand before it goes into a notebook.
 
 ## Running the notebooks
 

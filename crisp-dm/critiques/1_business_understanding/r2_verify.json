@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "timestamp": "2026-11-25 09:39 UTC",
+    "model_requested": "sonnet",
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "b6933e3f-3560-405e-a7a6-50a53653f7a4",
+    "duration_ms": 14427,
+    "cost_usd": 0.07259,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd"
+  },
+  "output": {
+    "results": [
+      {
+        "issue_id": "R1-1",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "A4 added (\"each booking is one room, and that the hotel is full on every night it overbooks... stylised, worst-case\"). A four-step per-hotel, per-night rule is given: \"add up the predicted cancellation probabilities... The flat-rate approach instead uses the historical rate \u00d7 the number of such bookings\". Walked guests and empty rooms are costed asymmetrically."
+      },
+      {
+        "issue_id": "R1-2",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"the split uses the booking date (arrival date \u2212 lead time)... training set contains bookings made and arriving before it, so every training label was already known... Bookings made before the cutoff but arriving after it are left out of training\". The arrival-window truncation is also stated."
+      },
+      {
+        "issue_id": "R1-3",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "Objective 3 now reads \"Find the factors associated with cancellation, to decide which policy changes are worth testing\". Objective 2 now says \"Prioritise\". A new paragraph says \"shows association, not cause... has to be tested, e.g. ... an A/B test\". Goal 2 now says \"These are associations, not causes\"."
+      },
+      {
+        "issue_id": "R1-4",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "New risk row: \"Some columns may hold the booking's final state\" (deposit_type, adr), \"Non Refund bookings cancel far more often than common sense suggests\". Contingency: treat as suspect until checked in 2.4, and test with and without the column."
+      },
+      {
+        "issue_id": "R1-5",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"At least 0.05 above the better of two simple baselines... 95% bootstrap confidence interval of the difference must exclude zero\". Calibration: bins of at least 100 bookings within 5 percentage points. Cost: lower at \"every tested cost ratio (1:1 to 4:1)\". \"Targets are fixed now, before any modelling.\""
+      },
+      {
+        "issue_id": "R1-6",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "The plan table now has Effort and \"Depends on / decision point\" columns. These include a Phase 2 gate, a Phase 4 loop-back and a Phase 5 approval rule."
+      },
+      {
+        "issue_id": "R1-7",
+        "claimed_fixed": true,
+        "verdict": "resolved",
+        "evidence": "\"Platt or isotonic scaling re-maps raw scores so that '30%' really means about 30%...\"; \"Permutation importance measures how much the model's accuracy drops when one column is shuffled\"."
+      }
+    ],
+    "new_problems": [
+      "Per-night cost model: test bookings are only those made after the cutoff, so the 'bookings occupying a night' near the cutoff exclude earlier-made bookings. Nightly expected-cancellation totals are therefore incomplete, and this isn't acknowledged. The truncation note covers only the end of the data.",
+      "Step 2 overbooks by a non-integer expected count, and the text doesn't say how this is rounded. The flat-rate comparison also doesn't say whether it uses a per-hotel rate or the training rate. This is minor.",
+      "The 'every tested ratio including 1:1' requirement sits awkwardly next to the statement that higher ratios are more realistic. This is minor, and it makes the criterion stricter than needed.",
+      "The Phase 3 cutoff choice is deferred, so the validation/test sizes and the gap between them are unspecified. This is minor."
+    ],
+    "summary": "All seven issues are resolved in the new text. The revision adds a few minor gaps. The main one is that the per-night cost model's occupancy counts miss bookings made before the cutoff, and the text doesn't acknowledge this."
+  }
+}

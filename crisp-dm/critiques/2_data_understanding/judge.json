@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 06:25 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "d33827f1-252e-476b-9ee2-329d097a38b4",
+    "duration_ms": 17814,
+    "cost_usd": 0.30303599999999997,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd",
+    "blind_mapping": {
+      "A": "first version (round 1)",
+      "B": "final version (r4_input.md)"
+    }
+  },
+  "output": {
+    "preferred": "B",
+    "scores": {
+      "A": {
+        "coverage": 8,
+        "soundness": 6,
+        "evidence": 6,
+        "alignment": 7,
+        "clarity": 8
+      },
+      "B": {
+        "coverage": 10,
+        "soundness": 8,
+        "evidence": 9,
+        "alignment": 9,
+        "clarity": 7
+      }
+    },
+    "key_differences": [
+      "B scores each input on its own with a fair, held-out AUC (copies kept together). This shows agent and country match lead time, so A's claim that lead time is the strongest single pattern is unsupported.",
+      "B finds that previous_cancellations likely leaks (it picks up other cancelled copies of the same block) and excludes it. A keeps it unchecked.",
+      "B compares adr within the same hotel, segment and lead-time band and rates its timing 'unclear'. A declares adr safe from one overall median comparison.",
+      "B shows the Portugal gap persists among No Deposit and single bookings, which strengthens the case for excluding country.",
+      "B quantifies Non Refund block releases (97% cancelled on one day; 55% of all cancellations look like block releases) and spells out what this means for deposit policy and the cost model.",
+      "B adds numeric ranges, flags implausible party sizes, and gives a decision table for every data quality problem. A leaves its error fixes vague.",
+      "B is longer and denser (the AUC cell is complex) but adds takeaways under figures and explains jargon such as MD5 and TA/TO."
+    ],
+    "rationale": "Both versions cover all four required outputs, but B develops each one more fully and fixes real weaknesses in A. A's lead-time claim is unsupported, and its adr check is too weak to support its verdict. A also misses a likely leak in previous_cancellations. B backs its leakage decisions with stratified checks and draws a non-obvious business point: deposit_type marks the booking channel, not the effect of a deposit policy. B is denser to read, but the extra length is substance, not padding."
+  }
+}

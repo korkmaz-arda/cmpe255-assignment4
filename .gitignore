@@ -16,3 +16,6 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+!crisp-dm/app/model.joblib
+!crisp-dm/app/logistic.joblib
+!semma/scoring/rain_model.joblib

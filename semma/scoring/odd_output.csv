@@ -1,0 +1,3 @@
+Date,Location,rain_probability,rain_warning,previous_day_in_file,warning_confidence
+2017-06-25,NewStation,0.37482513445261795,1,0,low
+2017-06-25,Darwin,0.10575065287000014,0,0,low

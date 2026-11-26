@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "timestamp": "2026-11-26 06:25 UTC",
+    "model_requested": "opus",
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "claude_code_version": "2.1.332 (Claude Code)",
+    "session_id": "4cd2a1d7-2a30-41d4-86a7-276149214005",
+    "duration_ms": 16010,
+    "cost_usd": 0.174112,
+    "isolation": "claude -p, no tools, no setting sources, no MCP, no session persistence, empty cwd",
+    "blind_mapping": {
+      "A": "final version (r4_input.md)",
+      "B": "first version (round 1)"
+    }
+  },
+  "output": {
+    "preferred": "A",
+    "scores": {
+      "A": {
+        "coverage": 9,
+        "soundness": 9,
+        "evidence": 9,
+        "alignment": 9,
+        "clarity": 7
+      },
+      "B": {
+        "coverage": 7,
+        "soundness": 5,
+        "evidence": 5,
+        "alignment": 6,
+        "clarity": 8
+      }
+    },
+    "key_differences": [
+      "A drops previous_cancellations after a recorded loop-back to 2.4, with evidence that it acts as a block-copy leak; B keeps it unchecked.",
+      "A disables early stopping because its random hold-out would split blocks; B leaves it on, a leakage risk.",
+      "A sets day-end scoring because batch_size is only complete at the end of the booking day, and states the cost (10.4% of test bookings); B just asserts it is known at booking.",
+      "A's cleaning report is fuller: group placeholders with evidence, entry errors, and the Non Refund and price caveats.",
+      "A gives a data dictionary and exact, reconciled counts; B gives approximate counts and only a summary table.",
+      "A records the deposit-policy scope change; B is shorter and somewhat easier to read."
+    ],
+    "rationale": "A covers every task in depth, finds and fixes two leakage paths, and backs its decisions with printed outputs. B is cleaner to read, but it keeps a leak-prone input, leaves early stopping on with a random hold-out, and asserts that block size is known at booking. These issues could inflate the validation results."
+  }
+}
