@@ -2,7 +2,7 @@
 
 This repository contains my work for CMPE 255 Assignment 4: three end-to-end data science projects, each following one data mining methodology from start to finish.
 
-> **Status:** the three notebooks, their deployments and the LLM critique logs are complete. The Medium articles and YouTube videos are still to be added.
+> **Status:** the three notebooks, their deployments and the LLM critique logs are complete. The Medium articles are published (links below); the YouTube videos are still to be added.
 
 ## Projects
 
@@ -26,7 +26,7 @@ Each project folder has:
 | Open in Colab | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/crisp-dm/crisp_dm_hotel_bookings.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/semma/semma_rain_australia.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/kdd/kdd_spotify_tracks.ipynb) |
 | Final report | Notebook section 6.3 | Notebook sections 5.4–5.5 | Notebook section 7.2 |
 | Deployment | [Streamlit app](crisp-dm/app/): score a booking, plan a night | [Scoring script](semma/scoring/) for each morning's observations | [Knowledge explorer](kdd/app/) (Streamlit) |
-| Medium article | [Link to be added] | [Link to be added] | [Link to be added] |
+| Medium article | [Article](https://medium.com/@arda_58979/predicting-hotel-cancellations-with-crisp-dm-43ee4bec417d) | [Article](https://medium.com/@arda_58979/will-it-rain-tomorrow-a-semma-project-a2022f509ee9) | [Article](https://medium.com/@arda_58979/kdd-what-114-000-spotify-tracks-say-about-genres-9d633caf59c9) |
 | YouTube walkthrough | [Link to be added] | [Link to be added] | [Link to be added] |
 
 ## Results in brief

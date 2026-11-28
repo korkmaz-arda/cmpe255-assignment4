@@ -62,5 +62,5 @@ Scores are methodology coverage / technical soundness / evidence & reasoning / g
 
 ## Links
 
-- Medium article: [Link to be added]
+- Medium article: [Will it rain tomorrow? A SEMMA project](https://medium.com/@arda_58979/will-it-rain-tomorrow-a-semma-project-a2022f509ee9)
 - YouTube walkthrough: [Link to be added]

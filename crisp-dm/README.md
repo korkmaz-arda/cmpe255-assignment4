@@ -93,5 +93,5 @@ Scores are methodology coverage / technical soundness / evidence & reasoning / g
 
 ## Links
 
-- Medium article: [Link to be added]
+- Medium article: [Predicting hotel cancellations with CRISP-DM](https://medium.com/@arda_58979/predicting-hotel-cancellations-with-crisp-dm-43ee4bec417d)
 - YouTube walkthrough: [Link to be added]

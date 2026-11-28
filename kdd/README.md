@@ -63,5 +63,5 @@ Scores are methodology coverage / technical soundness / evidence & reasoning / g
 
 ## Links
 
-- Medium article: [Link to be added]
+- Medium article: [What 114,000 Spotify tracks say about genres](https://medium.com/@arda_58979/kdd-what-114-000-spotify-tracks-say-about-genres-9d633caf59c9)
 - YouTube walkthrough: [Link to be added]
