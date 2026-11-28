@@ -9,6 +9,8 @@
 
 **Notebook:** [`kdd_spotify_tracks.ipynb`](kdd_spotify_tracks.ipynb) · [Open in Colab](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/kdd/kdd_spotify_tracks.ipynb)
 
+The results come from a local run with Python 3.11 and the package versions in [`requirements.txt`](../requirements.txt). On Colab's own servers, newer versions give slightly different numbers.
+
 ## Results
 
 - **What separates genres:** acoustic vs electric sound, energy and loudness, vocal vs instrumental, and danceability. Tempo and liveness separate them little.

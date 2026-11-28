@@ -48,4 +48,6 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Open each notebook from its own project folder so it finds `data/`. In Colab, use the badges above. With no local `data/` folder, the notebook reads the CSV straight from this repository.
+Open each notebook from its own project folder so it finds `data/`. In Colab, use the badges above. With no local `data/` folder, the notebook reads the CSV straight from this repository, and downloads any helper code it imports.
+
+The results in the notebooks come from a local run with Python 3.11 and the package versions in `requirements.txt`. On Colab's own servers, newer package versions give slightly different numbers. In the CRISP-DM notebook one close call can go the other way and change some evaluation results (noted in its section 4.4).

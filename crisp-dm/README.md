@@ -5,6 +5,8 @@
 **Business question:** At the moment a booking is made, how likely is it to be cancelled? Cancellations leave rooms empty and overbooking to cover them risks turning guests away, so a reliable cancellation score supports overbooking levels, deposit policies and targeted reminders.
 **Notebook:** [`crisp_dm_hotel_bookings.ipynb`](crisp_dm_hotel_bookings.ipynb) · [Open in Colab](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/crisp-dm/crisp_dm_hotel_bookings.ipynb)
 
+The results come from a local run with Python 3.11 and the package versions in [`requirements.txt`](../requirements.txt). On Colab's own servers, newer versions give slightly different numbers; here one close call in section 4.4 can go the other way and change some evaluation results.
+
 ## Results
 
 Using only what is known by the end of the day a booking is made:

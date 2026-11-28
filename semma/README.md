@@ -5,6 +5,8 @@
 **Analysis goal:** Predict whether it will rain tomorrow (more than 1 mm) at a station, using that station's observations today. The model has to beat the simple persistence rule "rain tomorrow if it rained today". That rule is already informative: it rains on 45.8% of days after a rainy day, against 15.1% after a dry one. Models are assessed the way SAS assesses them: ROC/AUC, Gini, KS, and lift and captured response by decile.
 **Notebook:** [`semma_rain_australia.ipynb`](semma_rain_australia.ipynb) · [Open in Colab](https://colab.research.google.com/github/korkmaz-arda/cmpe255-assignment4/blob/main/semma/semma_rain_australia.ipynb)
 
+The results come from a local run with Python 3.11 and the package versions in [`requirements.txt`](../requirements.txt). On Colab's own servers, newer versions give slightly different numbers.
+
 ## Results
 
 The target is more than 1 mm of rain in the 24 hours from 9 am today to 9 am tomorrow. Readings taken at 3 pm, and the day's sunshine, gusts and maximum temperature, fall *inside* that window, so the deployed model uses only what is known by 9 am.
